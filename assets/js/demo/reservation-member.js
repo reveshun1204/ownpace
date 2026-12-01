@@ -99,7 +99,7 @@ try{
   const p=await api('profile');
   if(p.registered){registered(p.nickname);await refresh();return;}
   setProfileState('unregistered');nickname.value=(p.displayName||'').slice(0,24);nickname.disabled=false;
-  $('#birth-initial').hidden=false;$('#birth-initial').innerHTML=birthFields();const readBirth=bindBirth($('#birth-initial'));
+  $('#birth-initial').hidden=false;$('#birth-initial').innerHTML='<fieldset style="border:0;margin:16px 0;padding:0;min-width:0"><legend style="font-weight:700;margin-bottom:8px">誕生日（月・日／任意）</legend><p class="muted" style="margin:0 0 12px">年の入力は不要です。誕生月特典の確認に使用します。</p>'+birthFields()+'</fieldset>';const readBirth=bindBirth($('#birth-initial'));
   saveProfile.disabled=false;status.textContent='初回の表示名を確認してください';
   saveProfile.onclick=async()=>{
    const name=nickname.value.trim();if(!name||name.length>24){status.textContent='名前を1〜24文字で入力してください。';return;}
