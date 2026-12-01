@@ -119,3 +119,5 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-refresh[aria-busy=true] .tab-icon { animation: none; }
 }
+
+.event-action-status:not(:empty){margin:16px 0;padding:14px 16px;border:1px solid currentColor;line-height:1.8;font-size:14px;overflow-wrap:anywhere}.event-action-status:empty{display:none}
