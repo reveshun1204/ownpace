@@ -74,6 +74,7 @@ for (const page of ["reservation", "admin", "privacy", "terms", "mypage"]) {
   await mkdir(resolve(dist, page), {recursive:true});
   await cp(resolve(root, page, "index.html"), resolve(dist, page, "index.html"));
 }
+await cp(resolve(root, "admin/manifest.webmanifest"), resolve(dist, "admin/manifest.webmanifest"));
 await build({
   entryPoints: ["demo/reservation-member", "demo/admin", "member/mypage"].map(name => resolve(root, `assets/js/${name}.js`)),
   outbase: resolve(root, "assets/js"), outdir: resolve(dist, "assets/js"), bundle: true, splitting: true,

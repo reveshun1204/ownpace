@@ -38,7 +38,7 @@ if (
   redirectUrl.searchParams.set('view', 'my-booking');
 }
 
-sdk.logout();
+if (liffId !== application.adminLiffId || (sdk.isLoggedIn() && !valid)) sdk.logout();
 valid = false;
 sdk.login({redirectUri: redirectUrl.toString()});
   },
