@@ -1,5 +1,0 @@
-# Merge ONLY this new function entry into your existing Supabase configuration.
-# This is an intentionally public, read-only projection; existing functions retain
-# their existing authentication settings and LINE token verification.
-[functions.ownpace-public-events]
-verify_jwt = false
