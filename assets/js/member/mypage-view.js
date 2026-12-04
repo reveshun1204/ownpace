@@ -5,21 +5,31 @@ import {playRankUp} from './celebration.js';
 import {birthFields,bindBirth,rewardName} from '../demo/rewards.js';
 import {esc} from '../demo/store.js';
 export const eventDate=e=>new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(e.starts_at));
-import {couponMarkup,bindCouponPresentation} from './coupons.js';
-export {couponMarkup} from './coupons.js';
+const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo'}).format(new Date());
+export function couponMarkup(data){
+ if(!Array.isArray(data.rewards)||!Array.isArray(data.active_redemptions))return '<p>特典情報を取得できませんでした。利用可能枚数は受付でご確認ください。</p>';
+ if(data.rewards.some(r=>!Number.isSafeInteger(r.remaining)||r.remaining<0||!Number.isSafeInteger(r.quantity)||r.quantity<0||typeof r.available!=='boolean'))return '<p>特典情報を取得できませんでした。受付でご確認ください。</p>';
+ const available=data.rewards.filter(r=>r.available===true&&(!r.expires_on||r.expires_on>=today())&&r.reward_type!=='birthday');
+ const total=available.reduce((n,r)=>n+Math.max(0,Math.trunc(Number(r.remaining)||0)),0);
+ const cards=data.rewards.map(r=>{
+  const expired=r.expires_on&&r.expires_on<today(),used=Number(r.remaining)===0;
+  const state=expired?'期限切れ':r.available?'利用可能':used?'使用済み':'利用条件対象外';
+  return `<article class="coupon" data-state="${expired?'expired':r.available?'available':'inactive'}"><p class="member-label">${esc(rewardName(r))}</p><h3>${r.reward_type==='birthday'?'BIRTHDAY GAME':'FREE GAME'}</h3><p class="coupon-quantity">${Math.max(0,Math.trunc(Number(r.remaining)||0))}<span> / ${Math.max(0,Math.trunc(Number(r.quantity)||0))}枚</span></p><p>${state}</p><p class="member-note">${r.expires_on?'有効期限 '+esc(r.expires_on):'有効期限なし'}</p></article>`;
+ }).join('');
+ const n=Number(data.attendance_count),locked=[{min:5,name:'REGULAR / 誕生月特典'},{min:10,name:'ALLSTAR'},{min:25,name:'LEGEND'},{min:50,name:'GOAT'}].filter(r=>n<r.min).map(r=>`<p class="coupon-locked">${r.name}<span>未解放</span></p>`).join('');
+ return `<p class="coupon-total">利用できるランク無料券 <strong>${total}</strong>枚</p><div class="coupon-list">${cards||'<p>獲得済み特典はありません。</p>'}</div>${locked}<details><summary>特典利用履歴</summary>${data.active_redemptions.map(u=>`<p>${esc(rewardName(data.rewards.find(r=>r.id===u.reward_id)||{}))} / ${esc(new Date(u.redeemed_at).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo'}))} / 使用済み</p>`).join('')||'<p>利用履歴はありません。</p>'}</details>`;
+}
 export async function initMypage({liffId=application.mypageLiffId,sdk=globalThis.liff,fetcher=globalThis.fetch}={}){
  const $=s=>document.querySelector(s),view=$('#member-view'),message=$('#member-status'),login=$('#line-login');
  let page=0,busy=false,first=true,animationFrame=0,stopCelebration=()=>{},observer=null;
- let closeCouponPresentation=()=>{};
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  reduced.addEventListener?.('change',()=>{if(reduced.matches)stopCelebration();});
  const session=createLineSession({liffId,sdk,fetcher,onAuthRequired:mode=>{
-  closeCouponPresentation();view.hidden=true;$('#login-panel').hidden=false;login.hidden=mode==='client';
+  view.hidden=true;$('#login-panel').hidden=false;login.hidden=mode==='client';
   $('#login-status').textContent=mode==='client'?'認証を更新するにはMY PAGEをLINEから開き直してください。':'会員情報を見るにはLINEでログインしてください。';
   if(mode==='client'&&liffId){$('#client-reopen').hidden=false;$('#client-reopen').href=`https://liff.line.me/${liffId}`;}
  }});
  login.onclick=()=>{try{session.login();}catch(e){$('#login-status').textContent=e.message;}};
- closeCouponPresentation=bindCouponPresentation({root:$('#coupons'),loadLatest:()=>session.request('my_page',{page}),onUpdate:data=>{$('#coupons').innerHTML=couponMarkup(data);},onError:e=>{message.textContent=e.message;if(e.kind==='auth')view.hidden=true;}});
  function counter(count){
   cancelAnimationFrame(animationFrame);const el=$('#attendance-count');
   if(reduced.matches||!first){el.textContent=count;return;}

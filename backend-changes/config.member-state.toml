@@ -1,0 +1,3 @@
+# Add ONLY this new function stanza. Auth is enforced inside using LINE ID token.
+[functions.ownpace-member-state]
+verify_jwt = false

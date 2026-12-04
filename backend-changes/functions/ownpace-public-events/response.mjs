@@ -8,11 +8,11 @@ export function sanitizePublicEvents(payload, now = Date.now()) {
   const events = payload.events.map(row => {
     const start = Date.parse(row.starts_at), end = Date.parse(row.ends_at);
     if (typeof row.id !== 'string' || !row.id || typeof row.venue !== 'string' ||
-      !(row.title == null || typeof row.title === 'string') ||
-      !PUBLIC_STATUSES.has(row.status) || !Number.isFinite(start) || !Number.isFinite(end) || end <= start ||
-      !Number.isSafeInteger(row.capacity) || row.capacity < 1 ||
-      !Number.isSafeInteger(row.fee) || row.fee < 0 ||
-      !Number.isSafeInteger(row.confirmed_count) || row.confirmed_count < 0) {
+        !(row.title == null || typeof row.title === 'string') ||
+        !PUBLIC_STATUSES.has(row.status) || !Number.isFinite(start) || !Number.isFinite(end) || end <= start ||
+        !Number.isSafeInteger(row.capacity) || row.capacity < 1 ||
+        !Number.isSafeInteger(row.fee) || row.fee < 0 ||
+        !Number.isSafeInteger(row.confirmed_count) || row.confirmed_count < 0) {
       throw new Error('Invalid public event row');
     }
     return {
