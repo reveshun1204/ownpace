@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://reveshun1204.github.io/ownpace/sitemap.xml

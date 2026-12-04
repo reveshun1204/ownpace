@@ -1,0 +1,35 @@
+@use 'common/design-system';
+// The editorial theme is shared by all public pages; original illustration pixels stay intact.
+html{scroll-behavior:smooth}body{background:var(--paper);color:var(--ink)}
+.site-header{background:#14243ef5;color:var(--paper);border-bottom:1px solid #ffffff26;padding:0 clamp(20px,4.2vw,78px);gap:24px}
+.site-header .brand{width:clamp(156px,17vw,228px);max-width:228px;min-width:0;flex-shrink:0;line-height:1}.site-header .brand img{width:100%;height:auto;max-height:80px;object-fit:contain;display:block}
+.header-links{gap:clamp(14px,2.5vw,42px);margin-left:auto}.header-links>a{color:var(--paper);font-size:11px;letter-spacing:.2em;font-weight:600}.header-controls{color:var(--paper);min-width:44px}
+.site-nav{background:#101b2dfb}.site-nav .menu-grid strong{font-family:var(--display);font-style:italic}
+.home-hero{min-height:750px;height:100svh;background:var(--navy);padding-top:var(--header-height);overflow:hidden}
+.home-hero picture{display:none}.editorial-hero-photo{position:absolute;inset:0 0 0 41%;z-index:-2;background-image:url('../img/home/hero/editorial-seated.webp');background-size:cover;background-position:center 45%;filter:saturate(.8);animation:ownpace-hero-zoom 14s ease-in-out infinite alternate;will-change:transform}
+.home-hero:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#14243e 0%,#14243e 30%,#14243ec9 48%,#14243e26 76%),linear-gradient(0deg,#101b2d88,transparent 40%)}
+.home-hero:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#101b2d88,transparent 45%);pointer-events:none}
+.home-hero .hero-content{position:relative;padding-top:60px;padding-bottom:60px}.home-hero .hero-kicker{font-size:12px;letter-spacing:.3em;color:#e6d8ca;margin-bottom:28px}
+.home-hero h1{font-family:var(--display);font-style:italic;font-weight:700;font-size:clamp(94px,12.2vw,220px);letter-spacing:-.09em;line-height:.81;max-width:850px;margin-bottom:45px;text-shadow:0 2px 22px #101b2d28}
+.home-hero h1 span:nth-child(2){margin-left:clamp(0px,4vw,80px)}.home-hero .orange-arc{display:none}.home-hero .hero-jp{font-size:14px;letter-spacing:.12em;line-height:2.1;color:var(--paper);margin:0 0 35px}
+.home-hero .hero-jp:first-line{font-size:17px;letter-spacing:.4em}.home-hero .hero-scroll{left:50%}.home-hero .hero-caption{right:3%}
+.next-game,.rank-guide,.calendar-section{background:var(--paper);color:var(--ink)}.next-game{padding-block:var(--space-section)}
+.next-heading h2,.faq-heading h2,.section-title{font-family:var(--display);letter-spacing:-.045em;font-weight:500}
+.eyebrow{letter-spacing:.2em;font-size:11px}.game-card{border-radius:0}
+body .sub-hero{display:flex;align-items:center;isolation:isolate;min-height:clamp(250px,26vw,400px);padding:50px 0;overflow:hidden;background:var(--navy);color:var(--paper)}
+body .sub-hero picture{display:block;opacity:1;z-index:-2}body .sub-hero picture img{object-position:center;height:100%;width:100%;object-fit:cover}
+body .sub-hero::before{content:none}body .sub-hero::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#101b2de8 0%,#14243e9c 52%,#14243e26)}
+body .sub-hero .wrap{z-index:1}body .sub-hero h1{font-family:var(--display);font-style:italic;font-weight:400;letter-spacing:-.065em;font-size:clamp(45px,8vw,120px);line-height:1;margin:12px 0 20px;color:var(--paper)}
+.chapter{border-bottom:1px solid var(--line)}.chapter-heading .eyebrow{color:#8e6854}
+.rank-stage{border-top:1px solid var(--line)}.rank-stage h2{font-family:var(--display);font-style:italic;letter-spacing:-.04em}
+.report-empty{background:#e8edf2}.site-footer{background:var(--navy-dark);color:var(--paper)}
+.site-header .menu-open,.site-nav .menu-close{padding:0;width:44px;height:44px;min-height:44px;display:flex;align-items:center;justify-content:center;flex:none;gap:0}
+.menu-icon{display:block;position:relative;width:26px;height:20px;gap:0}.menu-icon::before,.menu-icon::after,.menu-icon>span{content:'';display:block;position:absolute;left:0;width:26px;height:1px;background:currentColor;transform-origin:center;transition:transform .45s var(--ease-editorial),opacity .3s}.menu-icon::before{top:1px}.menu-icon>span{top:10px}.menu-icon::after{top:19px}
+[aria-expanded=true]>.menu-icon::before,.site-nav[open] .menu-close .menu-icon::before{transform:translateY(9px) rotate(45deg)}[aria-expanded=true]>.menu-icon>span,.site-nav[open] .menu-close .menu-icon>span{opacity:0}[aria-expanded=true]>.menu-icon::after,.site-nav[open] .menu-close .menu-icon::after{transform:translateY(-9px) rotate(-45deg)}
+@media(max-width:1100px){.header-links{display:none}}
+@media(max-width:900px){.site-header .brand{width:150px}.home-hero h1{font-size:clamp(76px,14vw,145px)}.editorial-hero-photo{left:32%}}
+@media(max-width:720px){.site-header{padding:env(safe-area-inset-top,0px) 18px 0}.site-header .brand{width:140px;max-width:140px}.site-header .brand img{max-height:58px}.home-hero{min-height:640px;height:100svh}.editorial-hero-photo{inset:0 0 0 15%;background-position:57% center;opacity:.78;animation-duration:16s}.home-hero:before{background:linear-gradient(90deg,#14243edf,#14243e99 57%,#14243e4a),linear-gradient(0deg,#101b2d99,transparent 60%)}.home-hero .hero-content{padding-top:30px}.home-hero h1{font-size:clamp(78px,18vw,132px);margin-bottom:30px}.home-hero h1 span:nth-child(2){margin-left:0}.home-hero .hero-kicker{font-size:9px;letter-spacing:.19em}.home-hero .hero-jp{font-size:12px}.home-hero .hero-caption{display:none}body .sub-hero{min-height:270px;padding:42px 0}body .sub-hero h1{font-size:clamp(42px,10vw,75px)}body .sub-hero picture img{object-position:76% center}.site-nav .menu-close{top:calc(14px + env(safe-area-inset-top,0px))}}
+@keyframes ownpace-hero-zoom{from{transform:scale(1)}to{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.editorial-hero-photo,.menu-icon::before,.menu-icon::after,.menu-icon>span{animation:none;transition:none;will-change:auto}}
+
+.site-header .menu-open,.site-nav .menu-close{appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;background:transparent;border:0;border-radius:0;box-shadow:none}.site-header .menu-open:active,.site-nav .menu-close:active,.site-header .menu-open:hover,.site-nav .menu-close:hover{background:transparent;box-shadow:none}.site-header .menu-open:focus:not(:focus-visible),.site-nav .menu-close:focus:not(:focus-visible){outline:none}
