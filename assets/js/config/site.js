@@ -1,6 +1,6 @@
 export const site = {
   name: "OWN PACE",
-  publicUrl: null,
+  publicUrl: "https://reveshun1204.github.io/ownpace/",
   lineUrl: null,
   bookingUrl: "https://liff.line.me/2012769580-NXiNF8IB",
   instagramUrl: "https://www.instagram.com/ownpace_/",

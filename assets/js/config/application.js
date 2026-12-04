@@ -4,7 +4,6 @@ export const application = Object.freeze({
   memberStateApi: 'https://buptdnjahvwauslaanyo.supabase.co/functions/v1/ownpace-member-state',
   reservationLiffId: '2012769580-NXiNF8IB',
   adminLiffId: '2012769580-ho0Y2Gwj',
-  // LINE Developers: create a LIFF with endpoint .../ownpace/mypage/ and paste its ID.
-  mypageLiffId: null,
+  mypageLiffId: '2012769580-upJcN2ZN',
   bookingUrl: 'https://liff.line.me/2012769580-NXiNF8IB',
 });

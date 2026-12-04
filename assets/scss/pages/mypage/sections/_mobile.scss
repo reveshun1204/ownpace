@@ -1,0 +1,41 @@
+/* MY PAGE: keep mobile layout within the viewport. */
+@media (max-width: 720px) {
+  .mypage main, .mypage #member-content, .mypage main section { min-width: 0; max-width: 100%; }
+  .mypage .member-opening h1 { font-size: clamp(36px, 14vw, 100px); }
+  .mypage .rank-copy h2 { font-size: clamp(32px, 11vw, 58px); }
+  .mypage .member-ending.final-cta h2 { font-size: clamp(30px, 9vw, 65px) !important; overflow-wrap: anywhere; }
+  .mypage .member-button, .mypage .editorial-cta { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .mypage .ui-tab > *, .mypage .cta-copy, .mypage .coupon-locked > * { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+  .mypage .coupon-list, .mypage .member-profile .birth-select { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mypage .rank-ring { max-width: 100%; }
+  .mypage .attendance-number { gap: 12px; }
+  .mypage .attendance-number span:first-child { font-size: clamp(64px, 25vw, 140px); }
+  .mypage .member-profile .birth-select select { min-width: 0; max-width: 100%; }
+  .mypage .history-pager .member-button { min-width: 0; }
+  .mypage .member-ending { overflow: clip; }
+  .mypage { overflow-x: clip; }
+}
+@media (max-width: 600px) {
+  .mypage .coupon-list { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Mobile member layout: contain intrinsic widths and decorative overflow. */
+html:has(body.mypage){overflow-x:hidden;}
+body.mypage{max-width:100%;overflow-x:hidden;}
+@supports (overflow:clip){body.mypage{overflow-x:clip;}}
+.mypage #member-view,.mypage #member-view>section,.mypage .rank-copy,.mypage .rank-ring,.mypage .member-profile form,.mypage .birth-select>*,.mypage .member-profile dd{min-width:0;max-width:100%;}
+.mypage .member-emblem{min-width:0;}
+.mypage .rank-up-logos{overflow:hidden;}
+.mypage .rank-up-ring{max-width:calc(100% - 24px);}
+@media(max-width:720px){
+ .mypage .member-header,.mypage main,.mypage .member-footer{width:calc(100% - 40px);max-width:100%;}
+ .mypage .member-rank{grid-template-columns:minmax(0,1fr);}
+ .mypage .member-opening h1,.mypage h2,.mypage h3{overflow-wrap:anywhere;}
+ .mypage .member-next h2,.mypage .member-coupons h2,.mypage .member-booking h2{font-size:clamp(30px,9vw,48px);}
+ .mypage .member-profile fieldset{min-inline-size:0;max-width:100%;}
+ .mypage .birth-select select{width:100%;min-width:0;max-width:100%;}
+ .mypage .history-pager{flex-wrap:wrap;gap:8px;}
+ .mypage .coupon-locked{flex-wrap:wrap;}
+ .mypage .member-ending.final-cta{padding-inline:16px!important;}
+ .mypage .rank-up{width:calc(100% - 32px);max-width:600px;}
+}

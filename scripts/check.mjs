@@ -27,7 +27,10 @@ const home=await readFile(resolve(dist,'index.html'),'utf8');
 assert.equal([...home.matchAll(/data-story-scene/g)].length,5,'five pinned scenes');
 assert(!home.includes('class="faq-question"'),'HOME FAQ removed');
 assert(!home.includes('id="faq"'),'HOME FAQ anchor removed');
-assert(home.includes('SCROLL TO EXPLORE'),'scroll invitation retained');
+for (const label of ['下にスクロールして続きを見る', '上にスワイプして続きを見る']) {
+  assert(home.includes(label), `scroll invitation retained: ${label}`);
+}
+assert(!home.includes('SCROLL TO EXPLORE'), 'old English scroll invitation removed');
 assert(home.includes('id="next-game-card"'),'dynamic next game mount');
 const schedule=await readFile(resolve(dist,'schedule.html'),'utf8');
 assert(schedule.includes('mode=MONTH')&&schedule.includes('Asia%2FTokyo'),'JST initial month');
@@ -46,7 +49,10 @@ for (const name of ['rookie','regular','allstar','legend','goat']) {
 }
 const report=await readFile(resolve(dist,'report.html'),'utf8');
 assert(report.includes('準備中'),'empty activity report');
-assert(!report.includes('<picture'),'no synthetic activity images in REPORT');
+const reportBody=report.match(/<section[^>]*class="[^"]*report-empty[^>]*>[\s\S]*?<\/section>/)?.[0];
+assert(reportBody,'honest report empty section retained');
+assert(!/<picture|<article|<time/.test(reportBody),'no fabricated activity article or photo in report body');
+assert(report.includes('assets/img/headings/report.webp'),'dedicated decorative REPORT heading');
 console.log('OK HOME scene/FAQ structure, calendar settings, ranks and honest report empty state.');
 
 const reservation=await readFile(resolve(dist,'reservation/index.html'),'utf8');

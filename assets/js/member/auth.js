@@ -29,7 +29,18 @@ export function createLineSession({liffId,sdk=globalThis.liff,fetcher=globalThis
    if(!ready)throw new ApiError('LINE認証の準備ができていません。','sdk');
    if(inClient()){onAuthRequired('client');return;}
    // Only an explicit button click calls login. Do not preserve old OAuth query parameters.
-   sdk.logout();valid=false;sdk.login({redirectUri:location.origin+location.pathname});
+   const redirectUrl = new URL(location.origin + location.pathname);
+
+if (
+  liffId === application.reservationLiffId &&
+  new URLSearchParams(location.search).get('view') === 'my-booking'
+) {
+  redirectUrl.searchParams.set('view', 'my-booking');
+}
+
+if (liffId !== application.adminLiffId || (sdk.isLoggedIn() && !valid)) sdk.logout();
+valid = false;
+sdk.login({redirectUri: redirectUrl.toString()});
   },
   request(action,fields={}){return this.requestTo(application.api,action,fields);},
   async requestTo(endpoint,action,fields={}){

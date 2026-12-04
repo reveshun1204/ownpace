@@ -1,3 +1,4 @@
+@use 'common/design-system';
 @use 'pages/mypage/sections/base';
 @use 'pages/mypage/sections/rank';
 @use 'pages/mypage/sections/attendance';
@@ -6,4 +7,4 @@
 @use 'pages/mypage/sections/profile';
 @use 'pages/mypage/sections/animations';
 
-@use 'pages/mypage/sections/viewport';
+@use 'pages/mypage/sections/mobile';
