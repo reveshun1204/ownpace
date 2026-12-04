@@ -1,3 +1,4 @@
+import { generateSeo } from "./seo.mjs";
 import { createHash } from "node:crypto";
 import { readFile, writeFile, mkdir, rm, cp } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -44,7 +45,7 @@ if (rawBase) {
     throw new Error("SITE_URL must use HTTP(S)");
   base = url.href.replace(/\/$/, "") + "/";
 }
-const urls = [];
+
 const esc = (s) =>
   s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
 for (const page of pages) {
@@ -58,7 +59,7 @@ for (const page of pages) {
   }
   if (base) {
     const canonical = new URL(page === "home" ? "" : file, base).href;
-    urls.push(canonical);
+
     const image = new URL(
       "assets/img/common/backgrounds/sunset-1536.webp",
       base,
@@ -93,18 +94,8 @@ for (const [page,css,js] of [
  await writeFile(path,html);
 }
 await writeFile(resolve(dist, ".nojekyll"), "");
-await writeFile(
-  resolve(dist, "robots.txt"),
-  "User-agent: *\nAllow: /\n" +
-    (base ? `Sitemap: ${new URL("sitemap.xml", base).href}\n` : ""),
-);
-if (base)
-  await writeFile(
-    resolve(dist, "sitemap.xml"),
-    '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-      urls.map((url) => `<url><loc>${esc(url)}</loc></url>`).join("") +
-      "</urlset>",
-  );
+// Generate SEO files from the actual published HTML, excluding noindex pages.
+await generateSeo(dist, base);
 console.log("Built HOME + four subpages, SCSS and bundled JS.");
 console.log(
   base
