@@ -32,7 +32,7 @@ export async function initMypage({liffId=application.mypageLiffId,sdk=globalThis
   try{
    const data=await session.request('my_page',{page:target});
    if(!data.member||!Number.isSafeInteger(data.attendance_count)||data.attendance_count<0||!Array.isArray(data.history)||!Array.isArray(data.reservations))throw new Error('会員情報を取得できませんでした。');
-   if(!directoryStarted){closeDirectory=initDirectory({session,mount:$('#directory-home'),listMount:$('#directory-list-home')});directoryStarted=true;}
+   if(!directoryStarted){closeDirectory=initDirectory({session,mount:$('#directory-home')});directoryStarted=true;}
    page=target;const info=rankProgress(data.attendance_count),m=data.member;
    if(m.birthday_month&&m.birthday_day){const checkbox=$('#directory-home [name=birthday_visible]');if(checkbox)checkbox.disabled=false;}
    view.hidden=false;$('#login-panel').hidden=true;document.body.dataset.rank=info.rank.name.toLowerCase();

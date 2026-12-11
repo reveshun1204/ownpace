@@ -1,0 +1,41 @@
+.members-page{
+ .member-header{min-height:84px}
+ .members-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,260px);align-items:end;gap:24px;padding:40px 0 32px;border-bottom:1px solid var(--line)}
+ .members-heading .member-label{margin-bottom:16px;color:#efa16d}
+ .members-heading h1{font-size:clamp(52px,10vw,104px);line-height:.95;letter-spacing:-.065em}
+ .members-heading p:last-child{margin-top:20px;font-size:16px}
+ .members-heading figure{margin:0;aspect-ratio:1.9;overflow:hidden;background:#20344b}
+ .members-heading img{width:100%;height:100%;object-fit:cover;opacity:.85}
+ .members-auth{padding:32px 0 64px;.member-button{margin-top:20px}}
+ .members-section-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:28px 0 20px}
+ .members-section-top h2{font-size:16px;letter-spacing:.12em}.members-range{font-size:12px;color:var(--muted)}
+ .members-columns,.court-member{display:grid;grid-template-columns:minmax(0,1fr) 120px 100px 28px;gap:16px;align-items:center}
+ .members-columns{padding:0 0 12px;border-bottom:1px solid #efa16d;font-size:11px;letter-spacing:.15em;color:var(--muted)}
+ .members-columns span:nth-child(3){text-align:right}
+ .court-member{min-height:104px;padding:20px 0;border-bottom:1px solid var(--line);text-decoration:none;transition:background .2s}
+ .court-member:hover{background:#ffffff06}.court-member:focus-visible{outline:2px solid #efa16d;outline-offset:3px}
+ .court-member-name{font-size:clamp(18px,3vw,26px);font-weight:700;overflow-wrap:anywhere;line-height:1.5}
+ .court-member-name small{display:block;font-size:11px;font-weight:400;letter-spacing:.03em;color:var(--muted);margin-top:3px}
+ .court-member-rank{font-size:11px;font-weight:700;letter-spacing:.07em;justify-self:start;color:#9fc9e7}
+ .court-member-rank[data-rank=regular]{color:#ef9b79}.court-member-rank[data-rank=allstar]{color:#d3dce6}.court-member-rank[data-rank=legend]{color:#e2c17a}.court-member-rank[data-rank=goat]{color:#efdc9d}
+ .court-member-count{text-align:right;white-space:nowrap;strong{font-size:34px;font-weight:500;letter-spacing:-.04em;line-height:1}small{display:block;font-size:10px;color:var(--muted);margin-top:6px}}
+ .court-member-arrow{font-size:22px;color:#efa16d;text-align:right}
+ .members-pager{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:28px 0 32px;font-size:12px}
+ .members-pager button{min-width:88px}.members-footnote{padding-bottom:40px;color:var(--muted);font-size:12px}
+ .members-empty{padding:48px 0;color:inherit;line-height:1.8}
+ .members-status{font-size:14px;line-height:1.8;color:#efb58c;padding:12px 0;&:empty{padding:0}}
+ .members-profile-top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:28px 0 20px;h2{font-size:14px;letter-spacing:.12em}a{font-size:14px}}
+ .member-profile-sheet{max-width:620px;margin:0 auto 36px;padding:40px 32px;background:#f5f1e9;color:#14243e;border-top:4px solid #efa16d}
+ .members-privacy{padding:28px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.9}
+}
+@media(max-width:600px){.members-page{
+ .member-header{min-height:72px}.members-heading{padding:24px 0 28px;grid-template-columns:minmax(0,1fr) 100px;gap:12px;align-items:start}
+ .members-heading h1{font-size:clamp(40px,11vw,64px)}.members-heading .member-label{font-size:10px;letter-spacing:.13em;margin-bottom:12px}
+ .members-heading p:last-child{font-size:13px;line-height:1.8;margin-top:16px}
+ .members-heading figure{aspect-ratio:.85;align-self:stretch;max-height:160px}
+ .members-columns,.court-member{grid-template-columns:minmax(0,1fr) 66px 44px 18px;gap:10px}
+ .members-columns{font-size:9px;letter-spacing:.04em}.court-member{min-height:94px;padding:18px 0}
+ .court-member-name{font-size:17px}.court-member-rank{font-size:9px;letter-spacing:.02em}.court-member-count strong{font-size:29px}.court-member-count small{font-size:9px}.court-member-arrow{font-size:18px}
+ .members-pager .member-button{padding:12px;min-width:74px}.member-profile-sheet{padding:28px 22px}
+ .members-section-top{padding-top:24px}.members-profile-top{flex-wrap:wrap}
+}}

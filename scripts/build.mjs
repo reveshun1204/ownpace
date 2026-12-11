@@ -75,9 +75,11 @@ for (const page of ["reservation", "admin", "privacy", "terms", "mypage"]) {
   await mkdir(resolve(dist, page), {recursive:true});
   await cp(resolve(root, page, "index.html"), resolve(dist, page, "index.html"));
 }
+await mkdir(resolve(dist,'mypage/members'),{recursive:true});
+await cp(resolve(root,'mypage/members/index.html'),resolve(dist,'mypage/members/index.html'));
 await cp(resolve(root, "admin/manifest.webmanifest"), resolve(dist, "admin/manifest.webmanifest"));
 await build({
-  entryPoints: ["demo/reservation-member", "demo/admin", "member/mypage"].map(name => resolve(root, `assets/js/${name}.js`)),
+  entryPoints: ["demo/reservation-member", "demo/admin", "member/mypage", "member/members-page"].map(name => resolve(root, `assets/js/${name}.js`)),
   outbase: resolve(root, "assets/js"), outdir: resolve(dist, "assets/js"), bundle: true, splitting: true,
   format: "esm", platform: "browser", target: ["es2022"], minify: true,
   chunkNames: "shared/[name]-[hash]",
@@ -92,6 +94,14 @@ for (const [page,css,js] of [
   html=html.replaceAll(`"../${asset}"`,`"../${asset}?v=${version}"`);
  }
  await writeFile(path,html);
+}
+{
+ const file=resolve(dist,'mypage/members/index.html');let html=await readFile(file,'utf8');
+ for(const asset of ['assets/css/mypage.css','assets/js/member/members-page.js']){
+  const version=createHash('sha256').update(await readFile(resolve(dist,asset))).digest('hex').slice(0,12);
+  html=html.replaceAll(`"../../${asset}"`,`"../../${asset}?v=${version}"`);
+ }
+ await writeFile(file,html);
 }
 await writeFile(resolve(dist, ".nojekyll"), "");
 // Generate SEO files from the actual published HTML, excluding noindex pages.

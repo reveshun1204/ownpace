@@ -11,7 +11,7 @@ const messages={
  'Invalid birthday':'誕生日を確認してください。',
 };
 // Tokens stay inside the SDK. No localStorage, console logs or automatic write retries.
-export function createLineSession({liffId,sdk=globalThis.liff,fetcher=globalThis.fetch,onAuthRequired=()=>{}}){
+export function createLineSession({liffId,sdk=globalThis.liff,fetcher=globalThis.fetch,onAuthRequired=()=>{},memberRoute=false}){
  let ready=false,valid=false;
  const inClient=()=>ready&&sdk.isInClient();
  function invalidate(){valid=false;if(ready&&!inClient())sdk.logout();onAuthRequired(inClient()?'client':'external');}
@@ -30,6 +30,12 @@ export function createLineSession({liffId,sdk=globalThis.liff,fetcher=globalThis
    if(inClient()){onAuthRequired('client');return;}
    // Only an explicit button click calls login. Do not preserve old OAuth query parameters.
    const redirectUrl = new URL(location.origin + location.pathname);
+   if(memberRoute&&/\/mypage\/members\/?$/.test(location.pathname)){
+    const params=new URLSearchParams(location.search),id=params.get('member');
+    if(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id||''))redirectUrl.searchParams.set('member',id);
+    else if(params.get('view')==='me')redirectUrl.searchParams.set('view','me');
+   }
+
 
 if (
   liffId === application.reservationLiffId &&
