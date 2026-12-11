@@ -1,3 +1,4 @@
+import {initDirectory} from './directory.js';
 import {createLineSession} from './auth.js';
 import {application} from '../config/application.js';
 import {rankProgress,rankImage} from './rank.js';
@@ -11,10 +12,11 @@ export async function initMypage({liffId=application.mypageLiffId,sdk=globalThis
  const $=s=>document.querySelector(s),view=$('#member-view'),message=$('#member-status'),login=$('#line-login');
  let page=0,busy=false,first=true,animationFrame=0,stopCelebration=()=>{},observer=null;
  let closeCouponPresentation=()=>{};
+ let closeDirectory=()=>{},directoryStarted=false;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  reduced.addEventListener?.('change',()=>{if(reduced.matches)stopCelebration();});
  const session=createLineSession({liffId,sdk,fetcher,onAuthRequired:mode=>{
-  closeCouponPresentation();view.hidden=true;$('#login-panel').hidden=false;login.hidden=mode==='client';
+  closeCouponPresentation();closeDirectory();view.hidden=true;$('#login-panel').hidden=false;login.hidden=mode==='client';
   $('#login-status').textContent=mode==='client'?'認証を更新するにはMY PAGEをLINEから開き直してください。':'会員情報を見るにはLINEでログインしてください。';
   if(mode==='client'&&liffId){$('#client-reopen').hidden=false;$('#client-reopen').href=`https://liff.line.me/${liffId}`;}
  }});
@@ -30,7 +32,9 @@ export async function initMypage({liffId=application.mypageLiffId,sdk=globalThis
   try{
    const data=await session.request('my_page',{page:target});
    if(!data.member||!Number.isSafeInteger(data.attendance_count)||data.attendance_count<0||!Array.isArray(data.history)||!Array.isArray(data.reservations))throw new Error('会員情報を取得できませんでした。');
+   if(!directoryStarted){closeDirectory=initDirectory({session,mount:$('#directory-home')});directoryStarted=true;}
    page=target;const info=rankProgress(data.attendance_count),m=data.member;
+   if(m.birthday_month&&m.birthday_day){const checkbox=$('#directory-home [name=birthday_visible]');if(checkbox)checkbox.disabled=false;}
    view.hidden=false;$('#login-panel').hidden=true;document.body.dataset.rank=info.rank.name.toLowerCase();
    document.body.style.setProperty('--rank-color',info.rank.color);$('#rank-title').textContent=info.rank.name;
    $('#member-name').textContent=m.nickname;$('#rank-image').src=rankImage(info.rank.name);$('#rank-image').alt=`${info.rank.name}のランクロゴ`;

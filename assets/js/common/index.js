@@ -1,3 +1,4 @@
+import {initMobileActions} from './mobile-actions.js';
 import {initEditorialCtas,observeEditorialCtas} from './editorial.js';
 import { initHeader } from "./header.js";
 import { site } from "../config/site.js";
@@ -9,6 +10,7 @@ export function initCommon() {
   initMotion();
   initNavigation();
   initCta();
+  initMobileActions();
   initEditorialCtas();
   observeEditorialCtas();
   document.documentElement.classList.add("motion-ready");

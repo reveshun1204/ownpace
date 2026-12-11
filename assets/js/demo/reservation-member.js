@@ -1,3 +1,4 @@
+import {participantRow,bindEventProfiles} from '../member/directory.js';
 import {createLineSession} from '../member/auth.js';
 import {application} from '../config/application.js';
 import {birthFields,bindBirth} from './rewards.js';
@@ -7,6 +8,7 @@ const nickname=$('#nickname'), status=$('#profile-status'), saveProfile=$('#save
 const endpoint='https://buptdnjahvwauslaanyo.supabase.co/functions/v1/ownpace-api';
 let activeName='', events=[], busy=false;
 let view = 'booking';
+let eventProfiles=null;
 
 function readView() {
   return new URLSearchParams(location.search).get('view') === 'my-booking'
@@ -48,11 +50,12 @@ function changeView(nextView) {
 $('#show-booking').onclick = () => changeView('booking');
 $('#show-my-booking').onclick = () => changeView('my-booking');
 const session=createLineSession({liffId:application.reservationLiffId,onAuthRequired:mode=>{
- activeName='';events=[];list.replaceChildren();list.hidden=true;$('#profile-panel').hidden=true;$('#member-nav').hidden=true;setProfileState('anonymous');
+ eventProfiles?.close();activeName='';events=[];list.replaceChildren();list.hidden=true;$('#profile-panel').hidden=true;$('#member-nav').hidden=true;setProfileState('anonymous');
  $('#login-panel').hidden=false;const button=$('#line-login');button.hidden=mode==='client';button.textContent='LINEでログイン';
  $('#login-status').textContent=mode==='client'?'認証を更新するには、予約用LIFFをLINEから開き直してください。':'LINEでログインしてください。';
 }});
 const api=(action,fields={})=>session.request(action,fields);
+eventProfiles=bindEventProfiles({root:list,session});
 const dateFormat=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'long',day:'numeric',weekday:'short'});
 const timeFormat=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function setProfileState(state){
@@ -70,6 +73,7 @@ function registered(name){
  status.textContent='';
 }
 function render(){
+ eventProfiles?.reset();
  updateView();
 
  const visibleEvents = view === 'my-booking'
@@ -81,7 +85,7 @@ function render(){
 
  list.innerHTML=visibleEvents.map(e=>{
  const full=e.remaining<=0, mine=e.my_status, closed=e.status!=='open';
- return `<article class="card"><div class="between"><p class="eyebrow">GAME DAY</p><span class="pill ${full?'full':''}">${closed?'受付停止':full?'満員 / WAITLIST':'受付中'}</span></div><h2>${esc(dateFormat.format(new Date(e.starts_at)))}</h2><p class="muted">${esc(timeFormat.format(new Date(e.starts_at)))}–${esc(timeFormat.format(new Date(e.ends_at)))}<br>${esc(e.venue)}<br>参加費 ¥${Number(e.fee).toLocaleString()}</p><div class="between"><strong>参加 ${Number(e.confirmed_count)} / ${Number(e.capacity)}人</strong><span class="status">残り ${Number(e.remaining)}枠</span></div><div class="bar"><span style="width:${Math.max(0,Math.min(100,e.confirmed_count/e.capacity*100))}%"></span></div><details><summary>参加者一覧（${Number(e.confirmed_count)}人）</summary><div class="names">${e.participants.length?e.participants.map(p=>`<span class="name">${esc(p.nickname)}</span>`).join(''):'<span class="muted">まだ参加者はいません</span>'}</div></details>${e.waiting_count?`<p class="muted">キャンセル待ち：${Number(e.waiting_count)}人</p>`:''}${mine?`<p class="status">あなたの状態：${mine==='confirmed'?'参加確定':'キャンセル待ち（'+Number(e.my_waiting_position)+'番目）'}</p>`:''}<div class="actions"><button class="btn ${mine?'danger':''}" data-action="${mine?'cancel':'book'}" data-event="${esc(e.id)}" ${busy||!activeName||(!mine&&closed)?'disabled':''}>${mine?'予約をキャンセル':full?'キャンセル待ちに登録':'この日程を予約する'}</button></div></article>`;
+ return `<article class="card"><div class="between"><p class="eyebrow">GAME DAY</p><span class="pill ${full?'full':''}">${closed?'受付停止':full?'満員 / WAITLIST':'受付中'}</span></div><h2>${esc(dateFormat.format(new Date(e.starts_at)))}</h2><p class="muted">${esc(timeFormat.format(new Date(e.starts_at)))}–${esc(timeFormat.format(new Date(e.ends_at)))}<br>${esc(e.venue)}<br>参加費 ¥${Number(e.fee).toLocaleString()}</p><div class="between"><strong>参加 ${Number(e.confirmed_count)} / ${Number(e.capacity)}人</strong><span class="status">残り ${Number(e.remaining)}枠</span></div><div class="bar"><span style="width:${Math.max(0,Math.min(100,e.confirmed_count/e.capacity*100))}%"></span></div><details data-event-members="${esc(e.id)}"><summary>参加者一覧（${Number(e.confirmed_count)}人）</summary><div class="names">${e.participants.length?e.participants.map(p=>participantRow(p)).join(''):'<span class="muted">まだ参加者はいません</span>'}</div></details>${e.waiting_count?`<p class="muted">キャンセル待ち：${Number(e.waiting_count)}人</p>`:''}${mine?`<p class="status">あなたの状態：${mine==='confirmed'?'参加確定':'キャンセル待ち（'+Number(e.my_waiting_position)+'番目）'}</p>`:''}<div class="actions"><button class="btn ${mine?'danger':''}" data-action="${mine?'cancel':'book'}" data-event="${esc(e.id)}" ${busy||!activeName||(!mine&&closed)?'disabled':''}>${mine?'予約をキャンセル':full?'キャンセル待ちに登録':'この日程を予約する'}</button></div></article>`;
  }).join('') || (
   view === 'my-booking'
     ? '<div class="empty">現在予約中の日程はありません。</div>'
