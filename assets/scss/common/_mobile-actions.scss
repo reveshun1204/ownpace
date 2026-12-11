@@ -3,12 +3,12 @@
  body.has-mobile-actions{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
  body.has-mobile-actions .home-hero .hero-scroll{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
  .mobile-actions{position:fixed;z-index:60;inset:auto 0 0;display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:6px;box-sizing:border-box;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:#14243ef5;color:#f5f1e9;border-top:1px solid #f5f1e933;transition:transform .22s ease,opacity .22s ease;will-change:transform;
- a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:56px;padding:6px 10px;color:inherit;text-decoration:none;font-size:12px;line-height:1.3;letter-spacing:.02em;border-radius:3px;box-sizing:border-box;
- &:first-child{background:#ef9258;color:#14243e;font-weight:700} &:focus-visible{outline:2px solid #f5f1e9;outline-offset:-3px}
- &[data-cta=line]{background:#06c755;color:#062c19;font-weight:700}
+ a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:56px;padding:6px 10px;color:#fff;text-decoration:none;font-size:12px;line-height:1.3;letter-spacing:.02em;border-radius:3px;box-sizing:border-box;
+ &:first-child{background:#ef9258;color:#fff;font-weight:700} &:focus-visible{outline:2px solid #f5f1e9;outline-offset:-3px}
+ &[data-cta=line]{background:#06c755;color:#fff;font-weight:700}
  &[data-cta=instagram]{background:linear-gradient(#0003,#0003),linear-gradient(135deg,#833ab4 0%,#c13584 40%,#e1306c 65%,#f77737 100%);color:#fff;font-weight:700}
  }svg{width:22px;height:22px}.mobile-actions-line{display:grid;place-items:center;height:22px;font-size:12px;font-weight:800;letter-spacing:-.04em}
- &.is-scrolling,&.is-keyboard,&.is-dialog{transform:translateY(105%);opacity:0;visibility:hidden;pointer-events:none}
+ &.is-before-threshold,&.is-scrolling,&.is-keyboard,&.is-dialog{transform:translateY(105%);opacity:0;visibility:hidden;pointer-events:none}
  }
 }
 @media(prefers-reduced-motion:reduce){.mobile-actions{transition:none}}

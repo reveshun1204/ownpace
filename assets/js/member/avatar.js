@@ -1,4 +1,26 @@
 const MAX=10*1024*1024;
+// Canvas may attach an ICC colour profile. Store the sRGB canvas pixels without
+// metadata, matching the server's strict static-WebP policy.
+export function canonicalWebp(bytes){
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ if(bytes.length<12||view.getUint32(4,true)+8!==bytes.length)throw Error('画像を変換できませんでした。');
+ const chunks=[];let offset=12,total=12;
+ while(offset+8<=bytes.length){
+  const length=view.getUint32(offset+4,true),end=offset+8+length+(length%2);
+  if(end>bytes.length)throw Error('画像を変換できませんでした。');
+  const type=String.fromCharCode(...bytes.slice(offset,offset+4));
+  if(['VP8X','VP8 ','VP8L','ALPH'].includes(type)){
+   const chunk=bytes.slice(offset,end);
+   if(type==='VP8X'){if(length!==10||chunk[8]&2)throw Error('静止画像を選んでください。');chunk[8]&=0x10;}
+   chunks.push(chunk);total+=chunk.length;
+  }else if(!['ICCP','EXIF','XMP '].includes(type))throw Error('画像を変換できませんでした。');
+  offset=end;
+ }
+ if(offset!==bytes.length)throw Error('画像を変換できませんでした。');
+ const result=new Uint8Array(total);result.set(bytes.slice(0,12));new DataView(result.buffer).setUint32(4,total-8,true);
+ offset=12;for(const chunk of chunks){result.set(chunk,offset);offset+=chunk.length;}
+ return result;
+}
 export function validateSource(file){
  if(!file||!file.size||file.size>MAX)throw Error('画像は10MB以内で選んでください。');
  if(!/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name))throw Error('JPG・PNG・WebP・HEIC／HEIFの画像を選んでください。');
@@ -29,9 +51,9 @@ export async function cropAvatar(file){
   };
   dialog.addEventListener('input',draw);dialog.querySelector('[data-save]').onclick=async e=>{
    e.currentTarget.disabled=true;
-   try{let output;for(const quality of [.85,.7,.55]){output=await new Promise(r=>canvas.toBlob(r,'image/webp',quality));if(output?.type!=='image/webp')throw Error('このブラウザはWebP保存に対応していません。別のブラウザでお試しください。');if(output.size<=409600)break;}
+   try{let output;for(const quality of [.85,.7,.55]){output=await new Promise(r=>canvas.toBlob(r,'image/webp',quality));if(output?.type!=='image/webp'){output=await new Promise(r=>canvas.toBlob(r,'image/png'));if(output?.size>409600){const fallback=document.createElement('canvas');fallback.width=fallback.height=256;fallback.getContext('2d').drawImage(canvas,0,0,256,256);output=await new Promise(r=>fallback.toBlob(r,'image/png'));}break;}if(output.size<=409600)break;}
     if(!output||output.size>409600)throw Error('画像を圧縮できませんでした。別の画像をお試しください。');
-    const bytes=new Uint8Array(await output.arrayBuffer());let s='';for(const b of bytes)s+=String.fromCharCode(b);finish(btoa(s));
+    let bytes=new Uint8Array(await output.arrayBuffer());if(output.type==='image/webp')bytes=canonicalWebp(bytes);let s='';for(const b of bytes)s+=String.fromCharCode(b);finish(btoa(s));
    }catch(error){dialog.querySelector('[data-crop-status]').textContent=error.message;e.currentTarget.disabled=false;}
   };
   draw();dialog.showModal();
