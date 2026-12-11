@@ -1,6 +1,6 @@
 import {application} from '../config/application.js';
 export class ApiError extends Error {
-  constructor(message,kind='network',status=0){super(message);this.name='ApiError';this.kind=kind;this.status=status;}
+  constructor(message,kind='network',status=0,code=''){super(message);this.name='ApiError';this.kind=kind;this.status=status;this.code=code;}
 }
 const messages={
  'Registration required':'先に会員登録を完了してください。',
@@ -57,7 +57,7 @@ sdk.login({redirectUri: redirectUrl.toString()});
     data=await response.json();
    }catch{throw new ApiError('通信結果を確認できませんでした。通信状態を確認して再度お試しください。','network');}
    if(response.status===401){invalidate();throw new ApiError('LINE認証の期限が切れました。再ログインしてください。','auth',401);}
-   if(!response.ok||data?.success!==true)throw new ApiError(messages[data?.error]||(response.status===403?'この操作を行う権限がありません。':'処理結果を確認できませんでした。最新の情報をご確認ください。'),'server',response.status);
+   if(!response.ok||data?.success!==true)throw new ApiError(messages[data?.error]||(response.status===403?'この操作を行う権限がありません。':'処理結果を確認できませんでした。最新の情報をご確認ください。'),'server',response.status,data?.error==='Registration required'?'Registration required':'');
    return data;
   },
  };

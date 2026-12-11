@@ -27,6 +27,7 @@ globalThis.fetch=originalFetch;
 const coupons=couponMarkup({attendance_count:18,rewards:[{id:'a',reward_type:'allstar',remaining:1,quantity:1,available:true,expires_on:null},{id:'b',reward_type:'birthday',remaining:1,quantity:1,available:false,expires_on:'2000-01-31'}],active_redemptions:[]});
 assert(coupons.includes('期限切れ'));assert(coupons.includes('未解放'));assert(coupons.includes('<strong>1</strong>枚'));assert(couponMarkup({}).includes('取得できません'));
 const source=await readFile(new URL('../assets/js/member/auth.js',import.meta.url),'utf8');assert(!/console\.|localStorage|sessionStorage/.test(source.replace(/\/\/[^\n]*/g,'')),'no token logging/storage');
+const nonMember=createLineSession({liffId:'test',sdk,fetcher:async()=>({status:403,ok:false,json:async()=>({success:false,error:'Registration required'})})});await nonMember.start();await assert.rejects(nonMember.request('my_page'),e=>e.status===403&&e.code==='Registration required');
 const savedLocation=globalThis.location;let redirected;
 const routeSdk={init:async()=>{},isInClient:()=>false,isLoggedIn:()=>false,getIDToken:()=>null,logout:()=>{},login:options=>{redirected=new URL(options.redirectUri);}};
 globalThis.location={origin:'https://example.com',pathname:'/ownpace/mypage/members/',search:'?member=11111111-1111-4111-8111-111111111111&code=old&state=old'};

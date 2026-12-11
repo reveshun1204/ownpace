@@ -12,7 +12,7 @@ export async function initMypage({liffId=application.mypageLiffId,sdk=globalThis
  const $=s=>document.querySelector(s),view=$('#member-view'),message=$('#member-status'),login=$('#line-login');
  let page=0,busy=false,first=true,animationFrame=0,stopCelebration=()=>{},observer=null;
  let closeCouponPresentation=()=>{};
- let closeDirectory=()=>{},directoryStarted=false;
+ let closeDirectory=()=>{},directoryStarted=false,currentAttendance=null;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  reduced.addEventListener?.('change',()=>{if(reduced.matches)stopCelebration();});
  const session=createLineSession({liffId,sdk,fetcher,onAuthRequired:mode=>{
@@ -33,7 +33,7 @@ export async function initMypage({liffId=application.mypageLiffId,sdk=globalThis
    const data=await session.request('my_page',{page:target});
    if(!data.member||!Number.isSafeInteger(data.attendance_count)||data.attendance_count<0||!Array.isArray(data.history)||!Array.isArray(data.reservations))throw new Error('会員情報を取得できませんでした。');
    if(!directoryStarted){closeDirectory=initDirectory({session,mount:$('#directory-home')});directoryStarted=true;}
-   page=target;const info=rankProgress(data.attendance_count),m=data.member;
+   page=target;currentAttendance=data.attendance_count;const info=rankProgress(data.attendance_count),m=data.member;
    if(m.birthday_month&&m.birthday_day){const checkbox=$('#directory-home [name=birthday_visible]');if(checkbox)checkbox.disabled=false;}
    view.hidden=false;$('#login-panel').hidden=true;document.body.dataset.rank=info.rank.name.toLowerCase();
    document.body.style.setProperty('--rank-color',info.rank.color);$('#rank-title').textContent=info.rank.name;
@@ -61,20 +61,19 @@ export async function initMypage({liffId=application.mypageLiffId,sdk=globalThis
    }
    message.textContent='';
    if(first){
-    // Server claim: baseline on first visit, atomic once across all devices. Never client-local rank history.
-    try{const state=await session.requestTo(application.memberStateApi,'claim');
-     if(state.celebrate&&state.attendance_count===info.count&&state.to_rank===info.index)stopCelebration=playRankUp({host:$('#rank-up'),from:state.from_rank,to:state.to_rank,reduced:reduced.matches});
-    }catch(e){if(e.kind==='auth')throw e;message.textContent='参加記録は取得できました。昇格演出の同期はまだ利用できません。';}
     first=false;
+    // Rank synchronization must not keep the already-rendered page busy.
+    void session.requestTo(application.memberStateApi,'claim').then(state=>{
+     if(!view.hidden&&state.celebrate&&state.attendance_count===currentAttendance&&state.to_rank===rankProgress(currentAttendance).index)stopCelebration=playRankUp({host:$('#rank-up'),from:state.from_rank,to:state.to_rank,reduced:reduced.matches});
+    }).catch(e=>{if(e.kind!=='auth'&&!view.hidden&&!message.textContent)message.textContent='参加記録は取得できました。昇格演出の同期はまだ利用できません。';});
    }
-  }catch(e){message.textContent=e.message;if(e.kind==='auth')view.hidden=true;}
+  }catch(e){message.textContent=e.message;if(e.kind==='auth')view.hidden=true;else if(e.code==='Registration required'||view.hidden){view.hidden=true;$('#login-panel').hidden=false;$('#login-status').textContent=e.code==='Registration required'?'最初に予約ページからニックネームを登録してください。':e.message;login.hidden=e.code==='Registration required'||session.isInClient;}}
   finally{busy=false;}
  }
  $('#history-prev').onclick=()=>load(Math.max(0,page-1));$('#history-next').onclick=()=>load(page+1);
  try{
   if(!await session.start())return;
-  const p=await session.request('profile');
-  if(!p.registered){$('#login-status').textContent='最初に予約ページからニックネームを登録してください。';login.hidden=true;return;}
+  $('#login-status').textContent='LINEの確認が完了しました。参加記録を取得しています。';
   await load();
  }catch(e){$('#login-status').textContent=e.message;login.hidden=e.kind==='config'||session.isInClient;}
 }

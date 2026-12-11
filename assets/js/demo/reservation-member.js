@@ -100,6 +100,7 @@ try{
   if(!await session.start())return;
   view = readView();
   updateView();
+  $('#login-status').textContent='LINEの確認が完了しました。会員情報を確認しています。';
   const p=await api('profile');
   if(p.registered){registered(p.nickname);await refresh();return;}
   setProfileState('unregistered');nickname.value=(p.displayName||'').slice(0,24);nickname.disabled=false;

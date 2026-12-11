@@ -51,7 +51,7 @@ async function render(scrollTarget=null){
    document.title='MEMBERS | OWN PACE';
   }
   status.textContent='';
- }catch(e){if(turn!==generation)return;status.textContent=e.message;
+ }catch(e){if(turn!==generation)return;if(e.code==='Registration required'){ready=false;generation++;content.hidden=true;$('#members-auth').hidden=false;$('#members-auth-status').textContent='初めての方は、参加予約ページから会員登録してください。';login.hidden=true;return;}status.textContent=e.message;
   if(profile)$('#member-profile-body').innerHTML='<p class="members-empty">プロフィールを表示できませんでした。上の「一覧へ戻る」からご確認ください。</p>';
   else $('#members-list').innerHTML='<p class="members-empty">メンバーを取得できませんでした。「再読み込み」をお試しください。</p>';
  }finally{if(turn===generation){$('#members-retry').hidden=!status.textContent;if(scrollTarget!==null)window.scrollTo({top:scrollTarget,behavior:'instant'});}}
@@ -62,8 +62,6 @@ $('#members-retry').onclick=()=>void render();
 async function init(){
  try{
   if(!await session.start())return;
-  const d=await session.request('profile');
-  if(!d.registered){$('#members-auth-status').textContent='初めての方は、参加予約ページから会員登録してください。';login.hidden=true;return;}
   ready=true;$('#members-auth').hidden=true;content.hidden=false;await render();
  }catch(e){$('#members-auth-status').textContent=e.message;login.hidden=session.isInClient;}
 }
