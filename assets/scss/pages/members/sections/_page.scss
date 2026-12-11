@@ -25,7 +25,14 @@
  .members-empty{padding:48px 0;color:inherit;line-height:1.8}
  .members-status{font-size:14px;line-height:1.8;color:#efb58c;padding:12px 0;&:empty{padding:0}}
  .members-profile-top{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:28px 0 20px;h2{font-size:14px;letter-spacing:.12em}a{font-size:14px}}
- .member-profile-sheet{max-width:620px;margin:0 auto 36px;padding:40px 32px;background:#f5f1e9;color:#14243e;border-top:4px solid #efa16d}
+ .member-profile-sheet{max-width:620px;margin:0 auto 36px;padding:40px 32px;background:transparent;color:var(--text);border-top:1px solid #efa16d80;border-bottom:1px solid var(--line);
+  .directory-kicker{color:#efa16d}
+  .directory-avatar{border:1px solid var(--line)}
+  .directory-facts>div{border-top-color:var(--line)}
+  .directory-facts dt{color:var(--muted)}
+  .directory-facts dd{color:var(--text)}
+  .directory-note{color:var(--muted);opacity:1}
+ }
  .members-privacy{padding:28px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.9}
 }
 @media(max-width:600px){.members-page{
