@@ -34,3 +34,32 @@ export function cleanCard(card){
  return {id:card.id,nickname:card.nickname,attendance_count:Number(card.attendance_count),first_attended_at:card.first_attended_at,
  shared_count:Number(card.shared_count),birthday_month:card.birthday_month,birthday_day:card.birthday_day};
 }
+// Canvas PNG fallback for browsers without WebP encoding. No text/EXIF chunks.
+export function validateImage(bytes){
+ if(bytes?.length>=12&&String.fromCharCode(...bytes.slice(0,4))==='RIFF'){
+  validateAvatar(bytes);return {mime:'image/webp',extension:'webp'};
+ }
+ if(!(bytes instanceof Uint8Array)||bytes.length<45||bytes.length>409600||
+ ![137,80,78,71,13,10,26,10].every((n,i)=>bytes[i]===n))throw Error('Invalid image');
+ const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ let offset=8,header=false,data=false,ended=false;
+ while(offset+12<=bytes.length){
+  const length=view.getUint32(offset),start=offset+8,end=start+length;
+  if(end+4>bytes.length)throw Error('Invalid image');
+  const type=String.fromCharCode(...bytes.slice(offset+4,start));
+  if(!['IHDR','IDAT','IEND','sRGB','gAMA','cHRM','pHYs','iCCP'].includes(type)||!header&&type!=='IHDR')throw Error('Invalid image');
+  let crc=0xffffffff;
+  for(let i=offset+4;i<end;i++){crc^=bytes[i];for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}
+  if(((crc^0xffffffff)>>>0)!==view.getUint32(end))throw Error('Invalid image');
+  if(type==='IHDR'){
+   const width=view.getUint32(start),height=view.getUint32(start+4);
+   if(header||offset!==8||length!==13||![256,512].includes(width)||height!==width||bytes[start+8]!==8||![2,6].includes(bytes[start+9])||bytes[start+10]!==0||bytes[start+11]!==0||bytes[start+12]>1)throw Error('Invalid image');
+   header=true;
+  }
+  if(type==='IDAT')data=true;
+  offset=end+4;
+  if(type==='IEND'){if(length!==0||!data||offset!==bytes.length)throw Error('Invalid image');ended=true;break;}
+ }
+ if(!header||!data||!ended)throw Error('Invalid image');
+ return {mime:'image/png',extension:'png'};
+}
