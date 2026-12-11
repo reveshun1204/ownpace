@@ -1,0 +1,29 @@
+// Navigation can move focus to a heading without drawing a box around its text.
+// Keep the focus itself: screen readers and the next Tab stop still work.
+:where(h1,h2,h3,h4,h5,h6,section,article,main,header,footer,nav,aside,div,p,span)[tabindex="-1"]:focus {
+  outline: none !important;
+}
+
+@supports selector(:focus-visible) {
+  :is(a[href],button,input:not([type="hidden"]),select,textarea,summary,
+      [role="button"],[role="link"],[role="switch"],[role="tab"],
+      [role="checkbox"],[role="radio"],[contenteditable="true"],
+      [tabindex]:not([tabindex="-1"])):focus:not(:focus-visible) {
+    outline: none !important;
+  }
+
+  :is(a[href],button,input:not([type="hidden"]),select,textarea,summary,
+      [role="button"],[role="link"],[role="switch"],[role="tab"],
+      [role="checkbox"],[role="radio"],[contenteditable="true"],
+      [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid #c76b37 !important;
+    outline-offset: 3px !important;
+  }
+
+  // The transparent file input needs its keyboard ring on the visible label.
+  .directory-file:focus-within { outline: none; }
+  .directory-file:has(input:focus-visible) {
+    outline: 2px solid #c76b37;
+    outline-offset: 3px;
+  }
+}

@@ -11,7 +11,7 @@ const pages = ["home", "schedule", "rules", "rank", "report"];
 await rm(dist, { recursive: true, force: true });
 await mkdir(resolve(dist, "assets/css"), { recursive: true });
 await mkdir(resolve(root, "assets/css"), { recursive: true });
-for (const page of [...pages, "editorial", "booking-demo", "legal", "mypage"]) {
+for (const page of [...pages, "editorial", "booking-demo", "legal", "mypage", "focus"]) {
   const { css } = compile(resolve(root, `assets/scss/${page}.scss`), {
     style: "compressed",
   });
@@ -102,6 +102,17 @@ for (const [page,css,js] of [
   html=html.replaceAll(`"../../${asset}"`,`"../../${asset}?v=${version}"`);
  }
  await writeFile(file,html);
+}
+// Load the shared focus policy last, once per page, after component styles.
+{
+ const version=createHash('sha256').update(await readFile(resolve(dist,'assets/css/focus.css'))).digest('hex').slice(0,12);
+ const publishedPages=[...pages.map(p=>p==='home'?'index.html':`${p}.html`),
+  ...['reservation','admin','privacy','terms','mypage','mypage/members'].map(p=>`${p}/index.html`)];
+ for(const page of publishedPages){
+  const file=resolve(dist,page),prefix='../'.repeat(page.split('/').length-1);
+  const html=await readFile(file,'utf8');
+  await writeFile(file,html.replace('</head>',`<link rel="stylesheet" href="${prefix}assets/css/focus.css?v=${version}"></head>`));
+ }
 }
 await writeFile(resolve(dist, ".nojekyll"), "");
 // Generate SEO files from the actual published HTML, excluding noindex pages.
