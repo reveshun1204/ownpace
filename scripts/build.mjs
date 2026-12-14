@@ -1,4 +1,4 @@
-import { generateSeo } from "./seo.mjs";
+import { generateSeo, pageGraph } from "./seo.mjs";
 import { createHash } from "node:crypto";
 import { readFile, writeFile, mkdir, rm, cp } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -66,7 +66,7 @@ for (const page of pages) {
     ).href;
     html = html.replace(
       "</head>",
-      `<link rel="canonical" href="${esc(canonical)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(image)}"><meta property="og:image:alt" content="海辺のバスケットコートをイメージしたOWN PACEの背景"></head>`,
+      `${pageGraph(html, base, canonical, image)}<link rel="canonical" href="${esc(canonical)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(image)}"><meta property="og:image:alt" content="海辺のバスケットコートをイメージしたOWN PACEの背景"></head>`,
     );
   }
   await writeFile(resolve(dist, file), html);
@@ -89,6 +89,7 @@ for (const [page,css,js] of [
  ["mypage","mypage","member/mypage"], ["privacy","legal",null], ["terms","legal",null],
 ]) {
  const path=resolve(dist,page,"index.html");let html=await readFile(path,"utf8");
+ if (base && ["privacy","terms"].includes(page)) html=html.replace("</head>", `<link rel="canonical" href="${esc(new URL(page+"/", base).href)}"></head>`);
  for(const asset of [`assets/css/${css}.css`,...(js?[`assets/js/${js}.js`]:[])]){
   const version=createHash("sha256").update(await readFile(resolve(dist,asset))).digest("hex").slice(0,12);
   html=html.replaceAll(`"../${asset}"`,`"../${asset}?v=${version}"`);

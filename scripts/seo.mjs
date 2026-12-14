@@ -28,3 +28,21 @@ export async function generateSeo(root, base) {
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   console.log(await generateSeo(resolve(import.meta.dirname,'..'),process.env.SITE_URL || site.publicUrl));
 }
+
+// Use the deployment base so previews and project subpaths stay consistent.
+export function pageGraph(html, base, url, image) {
+  const title = html.match(/<title>([^<]+)<\/title>/)[1];
+  const description = html.match(/name="description"\s+content="([^"]+)"/)[1];
+  const club = { '@id': base + '#club' };
+  const website = { '@id': base + '#website' };
+  const graph = [
+    { ...club, '@type': 'SportsOrganization', name: site.name, url: base,
+      sport: 'バスケットボール', areaServed: { '@type': 'City', name: '福岡市' },
+      sameAs: [site.instagramUrl], logo: new URL('assets/img/common/brand/own-pace-header.png', base).href },
+    { ...website, '@type': 'WebSite', name: site.name, url: base, inLanguage: 'ja', publisher: club },
+    { '@type': 'WebPage', '@id': url + '#page', url, name: title, description,
+      image, inLanguage: 'ja', isPartOf: website, about: club }
+  ];
+  const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c');
+  return '<script type="application/ld+json">' + json + '</script>';
+}

@@ -65,3 +65,32 @@ assert(my.includes('MY COUPONS')&&my.includes('rank-ring'),'independent member p
 
 assert(!reservation.includes('id="my-page"'),'inline my page removed');
 assert(reservation.includes('../mypage/'),'reservation to mypage link');
+
+// Verify the final HTML and sitemap produced by the same deployment.
+const sitemap = await readFile(resolve(dist,'sitemap.xml'),'utf8');
+const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+const expected = [];
+const titles = new Set(), descriptions = new Set();
+const baseUrl = home.match(/rel="canonical" href="([^"]+)"/)[1];
+for (const file of pages) {
+  const html = await readFile(resolve(dist,file),'utf8');
+  if (/^(admin|mypage|reservation)\//.test(file)) {
+    assert.match(html, /name="robots" content="noindex/);
+    continue;
+  }
+  const url = new URL(file.replace(/index\.html$/, ''), baseUrl).href;
+  expected.push(url);
+  assert.deepEqual([...html.matchAll(/rel="canonical" href="([^"]+)"/g)].map(m=>m[1]),[url]);
+  if (file.includes('/')) continue;
+  const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
+  const page = graph.find(item => item['@type'] === 'WebPage');
+  assert.equal(page.url,url);
+  assert.equal(page.name,html.match(/<title>([^<]+)<\/title>/)[1]);
+  assert.equal(page.description,html.match(/name="description"\s+content="([^"]+)"/)[1]);
+  titles.add(page.name);
+  descriptions.add(page.description);
+}
+assert.equal(titles.size,5);
+assert.equal(descriptions.size,5);
+assert.deepEqual(locations.sort(),expected.sort());
+console.log('OK public metadata, structured data, canonical links, sitemap and private page exclusions.');

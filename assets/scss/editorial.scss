@@ -33,3 +33,51 @@ body .sub-hero .wrap{z-index:1}body .sub-hero h1{font-family:var(--display);font
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.editorial-hero-photo,.menu-icon::before,.menu-icon::after,.menu-icon>span{animation:none;transition:none;will-change:auto}}
 
 .site-header .menu-open,.site-nav .menu-close{appearance:none;-webkit-appearance:none;-webkit-tap-highlight-color:transparent;background:transparent;border:0;border-radius:0;box-shadow:none}.site-header .menu-open:active,.site-nav .menu-close:active,.site-header .menu-open:hover,.site-nav .menu-close:hover{background:transparent;box-shadow:none}.site-header .menu-open:focus:not(:focus-visible),.site-nav .menu-close:focus:not(:focus-visible){outline:none}
+
+// Keep the first two actions reachable before the mobile dock appears.
+.home-hero .hero-jp {margin-bottom:24px;line-height:1.9}
+.home-hero .hero-draw-line {display:none}
+.hero-links {
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;
+  a {display:inline-flex;align-items:center;min-height:48px;color:#fff;font-size:14px;font-weight:600;letter-spacing:.04em;text-underline-offset:6px;text-decoration:underline}
+  a:first-child {padding:0 21px;gap:24px;background:#f2c39f;color:var(--navy);text-decoration:none}
+  a:first-child:hover {background:var(--paper)}
+  span {font:22px/1 sans-serif}
+}
+#upcoming,#first,#booking,#calendar {scroll-margin-top:0}
+.game-tools:not([hidden]) {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  margin-bottom:14px;gap:0 8px;font:600 14px/1.6 sans-serif;
+  label {display:inline-flex;align-items:center;gap:10px;min-height:46px;cursor:pointer}
+  input {appearance:auto;width:19px;height:19px;accent-color:var(--navy);margin:0}
+  span {font-size:13px;font-variant-numeric:tabular-nums}
+}
+.game-line {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.game-line .game-date,.public-games .game-line .game-date {margin:0;line-height:1.25}
+.game-badge {font:600 12px/1.5 sans-serif;letter-spacing:.05em;padding:5px 10px;background:#e2e1de;color:#444b53}
+.game-badge[data-state=open] {color:#fff;background:#226254}
+.game-badge[data-state=wait] {color:#703606;background:#f4d9bc}
+.public-schedule .inline-note a,.show-games,.game-empty a {text-decoration:underline;text-underline-offset:4px;color:var(--navy);cursor:pointer}
+.public-schedule .inline-note {margin-top:32px}
+@media(max-width:720px){
+  .home-hero .hero-content {padding-block:24px 68px}
+  .home-hero .hero-jp {font-size:14px;letter-spacing:.05em}
+  .hero-links {column-gap:16px}
+  .hero-links a {font-size:13px}
+  .hero-links a:first-child {gap:14px;padding:0 15px}
+  body.has-mobile-actions .home-hero .hero-scroll {bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+  .game-line .game-date,.public-games .game-line .game-date {font-size:clamp(24px,7.8vw,32px)}
+  .game-badge {padding:4px 8px}
+  .game-tools:not([hidden]) {font-size:13px}
+}
+@media(max-height:760px) and (min-width:721px){
+  .home-hero h1 {font-size:110px;margin-bottom:26px}
+}
+@media(max-width:360px){
+  .hero-links {column-gap:12px}
+  .hero-links a {font-size:12px}
+  .hero-links a:first-child {gap:8px;padding-inline:12px}
+}
+@media(min-width:721px){
+  .home-hero h1 {font-size:clamp(94px,min(12.2vw,18svh),220px)}
+}
