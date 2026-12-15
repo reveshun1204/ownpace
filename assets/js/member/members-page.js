@@ -7,9 +7,23 @@ import {esc} from '../demo/store.js';
 const $=s=>document.querySelector(s),content=$('#members-content'),status=$('#members-status'),login=$('#members-login');
 // The existing API returns 20 records per request.
 const pageSize=5, batchSize=20, pagesPerBatch=batchSize/pageSize;
+// Keep only the current batch in memory, never persist member details or tokens.
+let batch=null,epoch=0;
+function clearBatch(){batch=null;epoch++;}
+window.addEventListener('pagehide',clearBatch);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearBatch();});
+async function listBatch(index){
+ const current=epoch;
+ if(batch?.index===index&&Date.now()<batch.until)return batch.data;
+ const data=await directoryRequest(session,'list',{search:'',page:index});
+ if(current===epoch&&!document.hidden&&Array.isArray(data.members)){
+  batch={index,data,until:Date.now()+30000};
+ }
+ return data;
+}
 let page=0,generation=0,ready=false;
 const session=createLineSession({liffId:application.mypageLiffId,memberRoute:true,onAuthRequired:mode=>{
- ready=false;generation++;content.hidden=true;$('#members-auth').hidden=false;login.hidden=mode==='client';
+ clearBatch();ready=false;generation++;content.hidden=true;$('#members-auth').hidden=false;login.hidden=mode==='client';
  $('#members-auth-status').textContent=mode==='client'?'認証を更新するには、マイページをLINEから開き直してください。':'メンバーを見るにはLINEでログインしてください。';
 }});
 login.onclick=()=>{try{session.login();}catch(e){$('#members-auth-status').textContent=e.message;}};
@@ -45,7 +59,7 @@ async function render(scrollTarget=null){
    $('#members-list').innerHTML='<p class="members-empty">メンバーを読み込んでいます。</p>';
    $('#members-prev').disabled=true;$('#members-next').disabled=true;
    const offset=(page%pagesPerBatch)*pageSize;
-   const d=await directoryRequest(session,'list',{search:'',page:Math.floor(page/pagesPerBatch)});if(turn!==generation)return;
+   const d=await listBatch(Math.floor(page/pagesPerBatch));if(turn!==generation)return;
    if(!Array.isArray(d.members))throw Error('一覧を取得できませんでした。');
    const rows=d.members.slice(offset,offset+pageSize);
    $('#members-list').innerHTML=rows.map(memberListRow).join('')||'<p class="members-empty">まだメンバーがいません。</p>';
@@ -62,7 +76,7 @@ async function render(scrollTarget=null){
 }
 $('#members-prev').onclick=()=>{if(page>0)navigate(`?page=${page-1}`);};
 $('#members-next').onclick=()=>navigate(`?page=${page+1}`);
-$('#members-retry').onclick=()=>void render();
+$('#members-retry').onclick=()=>{clearBatch();void render();};
 async function init(){
  try{
   if(!await session.start())return;

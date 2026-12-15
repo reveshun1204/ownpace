@@ -42,6 +42,26 @@ export function initDirectory({session,mount}){
  if(!mount)return()=>{};
  let ready=false,busy=false,alive=true,formats=[];
  const tools=document.querySelector('.profile-tools'), trigger=document.querySelector('#profile-open');
+ // The birthday form is populated by mypage-view before the dialog opens.
+ const profile=document.createElement('div');
+ profile.id='profile';
+ profile.className='member-profile';
+ mount.append(profile);
+ let opened=false,loading=false;
+ tools.hidden=false;
+ trigger.onclick=()=>{
+  if(!alive||mount.open)return;
+  if(!opened){buildSettings();opened=true;}
+  mount.querySelector('.sheet-options button').click();
+  mount.showModal();
+  if(!ready&&!loading){
+   loading=true;
+   mount.querySelector('[data-settings-status]').textContent='設定を確認しています。';
+   void fetchSettings().finally(()=>{loading=false;});
+  }
+ };
+ let fetchSettings;
+ function buildSettings(){
  mount.innerHTML=`
  <div class="sheet-head">
    <header class="directory-dialog-top"><h2 id="settings-title">プロフィール設定</h2><button type="button" data-close>閉じる</button></header>
@@ -54,7 +74,7 @@ export function initDirectory({session,mount}){
  <div class="sheet-content">
    <div id="photo-pane" data-pane><div class="directory-photo"><h3>プロフィール画像</h3><p class="directory-note">JPG・PNG・WebP・HEIC／HEIF、10MBまで。写真は指で位置や大きさを調整できます。</p><label class="directory-file">画像を選択<input type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif" disabled></label><button class="member-button" type="button" data-avatar-delete disabled>画像を削除</button><p data-photo-status></p></div></div>
    <div id="birth-pane" data-pane hidden>
-    <div class="member-profile" id="profile"></div>
+    
     <form data-settings><label class="directory-check"><input type="checkbox" name="birthday_visible">誕生日（月・日）も公開する</label><button class="member-button" type="submit" disabled>誕生日の公開設定を保存</button></form>
    </div>
    <div id="intro-pane" data-pane hidden>
@@ -64,6 +84,7 @@ export function initDirectory({session,mount}){
    <p class="directory-status" data-settings-status role="status">設定を確認しています。</p>
    <a href="./members/?view=me" class="view-own">自分のプロフィールを見る →</a>
  </div>`;
+ mount.querySelector('#birth-pane').prepend(profile);
  const buttons=mount.querySelectorAll('.sheet-options button');
  function select(button){
    mount.querySelector('[data-nickname]').textContent=document.querySelector('#member-name').textContent;
@@ -72,8 +93,7 @@ export function initDirectory({session,mount}){
    mount.querySelector('.sheet-content').scrollTop=0;
  }
  for(const button of buttons)button.onclick=()=>select(button);
- tools.hidden=false;
- trigger.onclick=()=>{select(buttons[0]);mount.showModal();};
+
  mount.querySelector('[data-close]').onclick=()=>mount.close();
  const $=s=>mount.querySelector(s),form=$('[data-settings]'),status=$('[data-settings-status]');
  const showError=e=>{if(!alive)return;status.textContent=e.message;if(e.kind==='auth'){mount.close();tools.hidden=true;}};
@@ -102,5 +122,7 @@ export function initDirectory({session,mount}){
  $('[data-avatar-delete]').onclick=async()=>{if(busy||!confirm('プロフィール画像を削除しますか？'))return;busy=true;
   try{await directoryRequest(session,'avatar_delete');await settings();if(alive)status.textContent='画像を削除しました。';}catch(e){showError(e);}finally{busy=false;}
  };
- void settings();return()=>{alive=false;mount.close();tools.hidden=true;};
+ fetchSettings=settings;
+ }
+ return()=>{alive=false;trigger.onclick=null;mount.close();tools.hidden=true;};
 }

@@ -104,6 +104,16 @@ for (const [page,css,js] of [
  }
  await writeFile(file,html);
 }
+// Start fetching LIFF and the versioned entry in parallel, keeping execution order.
+for (const page of ['mypage','mypage/members','reservation']) {
+  const file=resolve(dist,page,'index.html');
+  const html=await readFile(file,'utf8');
+  const sdk='https://static.line-scdn.net/liff/edge/2/sdk.js';
+  const entry=html.match(/<script\s+type="module"\s+src="([^"]+)"/)?.[1];
+  if(!entry||!html.includes(sdk))continue;
+  const hints=`<link rel="preload" as="script" href="${sdk}"><link rel="modulepreload" href="${entry}"><link rel="preconnect" href="https://buptdnjahvwauslaanyo.supabase.co" crossorigin>`;
+  await writeFile(file,html.replace(/<meta charset="utf-8"[^>]*>/,'$&'+hints));
+}
 // Load the shared focus policy last, once per page, after component styles.
 {
  const version=createHash('sha256').update(await readFile(resolve(dist,'assets/css/focus.css'))).digest('hex').slice(0,12);
