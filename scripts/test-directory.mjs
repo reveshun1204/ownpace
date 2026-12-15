@@ -24,3 +24,8 @@ const withText=new Uint8Array(png.length+extra.length);withText.set(png.slice(0,
 const webp=new Uint8Array(await readFile(new URL('./fixtures/avatar.webp',import.meta.url)));assert.deepEqual(canonicalWebp(webp),webp);
 const nestedPage=await readFile(new URL('../mypage/members/index.html',import.meta.url),'utf8');assert(nestedPage.includes('noindex,nofollow'));
 console.log('OK member profile links/escaping, unknown counts, auth propagation, crop pivot/bounds, upload limits and metadata-free image output.');
+
+const card={nickname:'会員',attendance_count:2,shared_count:1};
+assert(!profileMarkup({...card,intro:'  \n'}).includes('member-intro'));
+const intro=profileMarkup({...card,intro:'<img onerror=alert(1)>🏀'});
+assert(intro.includes('member-intro')&&intro.includes('&lt;img')&&!intro.includes('<img'));

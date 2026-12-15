@@ -56,3 +56,31 @@ a.participant-row,button.participant-row{cursor:pointer;&:hover{background:#1424
 a.participant-row .participant-name,button.participant-row .participant-name{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#14243e66}
 
 a.participant-row{text-decoration:none}.directory-shortcuts{display:flex;flex-wrap:wrap;gap:8px}.directory-shortcuts .member-button{margin:0!important}
+
+.member-intro {
+  white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.85; font-size:16px;
+  max-width:36em; margin:16px 0;
+}
+.directory-person .member-intro { margin:18px auto 0; text-align:start; width:fit-content; }
+[data-intro] [hidden], [data-intro][hidden], .intro-editor:not([open]) { display:none!important; }
+.intro-editor {
+  text-align:left;
+  .directory-dialog-body {padding:20px clamp(16px,4vw,28px); margin:0}
+  label {display:block; font-weight:700; margin:18px 0 8px}
+  input, textarea {display:block; box-sizing:border-box; width:100%; padding:12px; font:inherit; font-size:16px; line-height:1.6; color:#14243e; background:#fffdf8; border:1px solid #14243e70; border-radius:5px}
+  textarea {resize:vertical}
+  .intro-help, [role=status] {font-size:14px; line-height:1.65; margin:8px 0}
+  [data-ai] {padding-bottom:12px; border-bottom:1px solid #14243e30}
+  [data-ai] button {min-height:44px; padding:8px 14px; border-radius:4px; border:1px solid; color:#14243e; background:transparent}
+  [data-preview] {margin-top:14px; padding:14px; background:#ffdfc8; overflow-wrap:anywhere; line-height:1.7}
+  [data-preview] p {margin:0 0 10px}
+  .intro-actions {display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; font-size:14px}
+  .intro-actions .member-button {margin:10px 0}
+  [aria-invalid=true]+div span, [role=alert] {color:#992d24}
+  button:disabled {cursor:default}
+}
+.intro-mode {
+  display:grid; grid-template-columns:1fr 1fr; background:#14243e0c; padding:4px; border-radius:8px; margin:16px 0;
+  button {padding:8px 2px; min-height:44px; background:transparent; border:none; color:#14243e; font-weight:600; font-size:15px; border-radius:5px}
+  button[aria-pressed=true] {background:#14243e; color:#fff7ea}
+}

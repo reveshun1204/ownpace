@@ -1,3 +1,4 @@
+import {setupIntro} from './intro.js';
 import {application} from '../config/application.js';
 import {esc} from '../demo/store.js';
 import {rankProgress} from './rank.js';
@@ -13,7 +14,7 @@ export function profileMarkup(p){
  const n=Number(p.attendance_count),shared=Number(p.shared_count);if(!Number.isSafeInteger(n)||n<0||!Number.isSafeInteger(shared)||shared<0)throw Error('プロフィールを確認できませんでした。');
  const image=typeof p.avatar==='string'&&/^data:image\/(?:webp|png);base64,[A-Za-z0-9+/]+=*$/.test(p.avatar)?`<img class="directory-avatar" src="${p.avatar}" width="144" height="144" alt="${esc(p.nickname)}のプロフィール画像">`:`<div class="directory-avatar directory-avatar--empty" aria-label="プロフィール画像未設定">${esc(String(p.nickname).slice(0,1))}</div>`;
  let first='';if(p.first_attended_at&&!Number.isNaN(Date.parse(p.first_attended_at)))first=new Intl.DateTimeFormat('ja-JP',{year:'numeric',month:'long',timeZone:'Asia/Tokyo'}).format(new Date(p.first_attended_at));
- return `<div class="directory-person">${image}<p class="directory-kicker">${rankProgress(n).rank.name}</p><h2 id="directory-dialog-title">${esc(p.nickname)}</h2><p class="directory-person-count"><strong>${n}</strong> 回参加</p></div><dl class="directory-facts">${first?`<div><dt>初参加</dt><dd>${esc(first)}</dd></div>`:''}${p.birthday_month&&p.birthday_day?`<div><dt>誕生日</dt><dd>${Number(p.birthday_month)}月${Number(p.birthday_day)}日</dd></div>`:''}${!p.is_self?`<div><dt>あなたと一緒に参加</dt><dd>${shared}回</dd></div>`:''}</dl><p class="directory-note">参加回数は受付で確認された出席記録です。<br>同じ開催に参加した回数を表示しています。</p>`;
+ return `<div class="directory-person">${image}<p class="directory-kicker">${rankProgress(n).rank.name}</p><h2 id="directory-dialog-title">${esc(p.nickname)}</h2><p class="directory-person-count"><strong>${n}</strong> 回参加</p>${p.intro?.trim()?`<p class="member-intro">${esc(p.intro.trim())}</p>`:''}</div><dl class="directory-facts">${first?`<div><dt>初参加</dt><dd>${esc(first)}</dd></div>`:''}${p.birthday_month&&p.birthday_day?`<div><dt>誕生日</dt><dd>${Number(p.birthday_month)}月${Number(p.birthday_day)}日</dd></div>`:''}${!p.is_self?`<div><dt>あなたと一緒に参加</dt><dd>${shared}回</dd></div>`:''}</dl><p class="directory-note">参加回数は受付で確認された出席記録です。<br>同じ開催に参加した回数を表示しています。</p>`;
 }
 export function directoryRequest(session,action,fields={}){
  return session.requestTo(directoryEndpoint,action,fields).catch(error=>{
@@ -40,11 +41,12 @@ export function bindEventProfiles({root,session}){
 export function initDirectory({session,mount}){
  if(!mount)return()=>{};
  let ready=false,busy=false,alive=true,formats=[];
- mount.innerHTML=`<p class="member-label">PROFILE SETTINGS</p><h2>プロフィール設定</h2><div class="directory-shortcuts"><a class="member-button" href="./members/">メンバー一覧を見る →</a><a class="member-button" href="./members/?view=me">自分のプロフィールを見る</a></div><div class="directory-settings"><h3>誕生日の公開設定</h3><p class="directory-note">基本プロフィールは登録メンバー同士で見られます。誕生日はここで選んだ時だけ表示します。</p><form data-settings><label class="directory-check"><input type="checkbox" name="birthday_visible">誕生日（月・日）も公開する</label><button class="member-button" type="submit" disabled>誕生日の公開設定を保存</button></form><div class="directory-photo"><h3>プロフィール画像</h3><p class="directory-note">JPG・PNG・WebP・HEIC／HEIF、10MBまで。写真は指で位置や大きさを調整できます。</p><label class="directory-file">画像を選択<input type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif" disabled></label><button class="member-button" type="button" data-avatar-delete disabled>画像を削除</button><p data-photo-status></p></div><p class="directory-status" data-settings-status role="status">設定を確認しています。</p></div>`;
+ mount.innerHTML=`<p class="member-label">PROFILE SETTINGS</p><h2>プロフィール設定</h2><div class="directory-shortcuts"><a class="member-button" href="./members/">メンバー一覧を見る →</a><a class="member-button" href="./members/?view=me">自分のプロフィールを見る</a></div><div class="directory-settings"><div data-intro hidden></div><h3>誕生日の公開設定</h3><p class="directory-note">基本プロフィールは登録メンバー同士で見られます。誕生日はここで選んだ時だけ表示します。</p><form data-settings><label class="directory-check"><input type="checkbox" name="birthday_visible">誕生日（月・日）も公開する</label><button class="member-button" type="submit" disabled>誕生日の公開設定を保存</button></form><div class="directory-photo"><h3>プロフィール画像</h3><p class="directory-note">JPG・PNG・WebP・HEIC／HEIF、10MBまで。写真は指で位置や大きさを調整できます。</p><label class="directory-file">画像を選択<input type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif" disabled></label><button class="member-button" type="button" data-avatar-delete disabled>画像を削除</button><p data-photo-status></p></div><p class="directory-status" data-settings-status role="status">設定を確認しています。</p></div>`;
  const $=s=>mount.querySelector(s),form=$('[data-settings]'),status=$('[data-settings-status]');
  const showError=e=>{if(!alive)return;status.textContent=e.message;if(e.kind==='auth')mount.replaceChildren();};
+ const loadIntro=setupIntro($('[data-intro]'),(action,fields)=>directoryRequest(session,action,fields),showError);
  async function settings(){
-  try{const d=await directoryRequest(session,'self');if(!alive)return;ready=true;formats=d.settings.avatar_formats||[];
+  try{const d=await directoryRequest(session,'self');if(!alive)return;ready=true;loadIntro(d.settings);formats=d.settings.avatar_formats||[];
    form.elements.birthday_visible.checked=d.settings.birthday_visible===true;form.elements.birthday_visible.disabled=!d.settings.has_birthday;
    $('[data-photo-status]').textContent=d.settings.has_avatar?'画像登録済み':'画像未設定';
    $('[data-avatar-delete]').disabled=!d.settings.has_avatar;$('input[type=file]').disabled=false;form.querySelector('button').disabled=false;
