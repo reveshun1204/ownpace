@@ -3,10 +3,7 @@ const lengthOf = text => Array.from(text.trim()).length;
 export function setupIntro(mount, request, expired) {
   const find = selector => mount.querySelector(selector);
   mount.innerHTML = `
-    <p class="member-intro" hidden></p>
-    <button type="button" class="member-button" data-edit disabled>一言を追加</button>
-    <dialog class="directory-dialog intro-editor" aria-labelledby="intro-heading">
-      <header class="directory-dialog-top"><h2 id="intro-heading">一言を編集</h2><button type="button" data-close>閉じる</button></header>
+    <div class="intro-editor">
       <form class="directory-dialog-body">
         <p class="intro-help">保存すると登録メンバーがプロフィールで読めます。空欄で保存すると削除されます。</p>
         <div class="intro-mode" role="group" aria-label="一言の作り方" hidden>
@@ -26,17 +23,15 @@ export function setupIntro(mount, request, expired) {
         <div class="intro-actions"><span id="intro-count"></span><button class="member-button" type="submit">保存する</button></div>
         <p role="alert"></p>
       </form>
-    </dialog><p role="status" data-saved></p>`;
-  const editor=find('dialog'), open=find('[data-edit]'), text=find('textarea'), save=find('[type=submit]');
+    </div><p role="status" data-saved></p>`;
+  const editor=mount.closest('dialog'), text=find('textarea'), save=find('[type=submit]');
   const keys=find('input'), generate=find('[data-generate]'), result=find('[data-result]'), preview=find('[data-preview]');
-  const message=find('.member-intro'), close=find('[data-close]'), error=find('[role=alert]');
+  const close=editor.querySelector('[data-close]'), error=find('[role=alert]');
   let saved='', waiting=false, writing=false, revision=0;
   function display(value){
     saved=value?.trim()||'';
-    message.textContent=saved;
-    message.hidden=!saved;
-    open.textContent=saved?'一言を編集':'一言を追加';
-    open.disabled=false;
+    text.value=saved;
+    refresh();
   }
   function refresh(){
     const count=lengthOf(text.value);
@@ -55,18 +50,13 @@ export function setupIntro(mount, request, expired) {
   }
   find('[data-hand]').onclick=()=>mode(false);
   find('[data-auto]').onclick=()=>mode(true);
-  open.onclick=()=>{
-    mode(false);
-    text.value=saved;
-    keys.value=result.textContent=error.textContent=find('[data-saved]').textContent='';
-    preview.hidden=true;
-    refresh();
-    editor.showModal();
-  };
-  close.onclick=()=>editor.close();
   editor.oncancel=e=>{if(writing)e.preventDefault();};
-  editor.onclose=()=>{revision++;waiting=false;};
-  text.oninput=()=>{error.textContent='';refresh();};
+  editor.onclose=()=>{
+    revision++;waiting=false;mode(false);text.value=saved;
+    keys.value=result.textContent=error.textContent=find('[data-saved]').textContent='';
+    preview.hidden=true;refresh();
+  };
+  text.oninput=()=>{find('[data-saved]').textContent='';error.textContent='';refresh();};
   keys.oninput=()=>{
     revision++;
     preview.hidden=true;
@@ -97,7 +87,7 @@ export function setupIntro(mount, request, expired) {
     writing=true;refresh();error.textContent='';
     try{
       const data=await request('intro_save',{intro:text.value.trim()});
-      display(data.intro);editor.close();
+      display(data.intro);
       find('[data-saved]').textContent=saved?'一言を保存しました。':'一言を削除しました。';
     }catch(e){if(e.kind==='auth')expired(e);else error.textContent=e.message;}
     finally{writing=false;refresh();}
@@ -106,6 +96,6 @@ export function setupIntro(mount, request, expired) {
     if(!Object.hasOwn(settings,'intro')){mount.hidden=true;return;}
     mount.hidden=false;
     find('.intro-mode').hidden=!settings.intro_ai;
-    display(settings.intro);
+    if(!editor.open||text.value.trim()===saved)display(settings.intro);
   };
 }

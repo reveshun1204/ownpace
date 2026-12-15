@@ -41,16 +41,52 @@ export function bindEventProfiles({root,session}){
 export function initDirectory({session,mount}){
  if(!mount)return()=>{};
  let ready=false,busy=false,alive=true,formats=[];
- mount.innerHTML=`<p class="member-label">PROFILE SETTINGS</p><h2>プロフィール設定</h2><div class="directory-shortcuts"><a class="member-button" href="./members/">メンバー一覧を見る →</a><a class="member-button" href="./members/?view=me">自分のプロフィールを見る</a></div><div class="directory-settings"><div data-intro hidden></div><h3>誕生日の公開設定</h3><p class="directory-note">基本プロフィールは登録メンバー同士で見られます。誕生日はここで選んだ時だけ表示します。</p><form data-settings><label class="directory-check"><input type="checkbox" name="birthday_visible">誕生日（月・日）も公開する</label><button class="member-button" type="submit" disabled>誕生日の公開設定を保存</button></form><div class="directory-photo"><h3>プロフィール画像</h3><p class="directory-note">JPG・PNG・WebP・HEIC／HEIF、10MBまで。写真は指で位置や大きさを調整できます。</p><label class="directory-file">画像を選択<input type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif" disabled></label><button class="member-button" type="button" data-avatar-delete disabled>画像を削除</button><p data-photo-status></p></div><p class="directory-status" data-settings-status role="status">設定を確認しています。</p></div>`;
+ const tools=document.querySelector('.profile-tools'), trigger=document.querySelector('#profile-open');
+ mount.innerHTML=`
+ <div class="sheet-head">
+   <header class="directory-dialog-top"><h2 id="settings-title">プロフィール設定</h2><button type="button" data-close>閉じる</button></header>
+   <div class="sheet-options" role="group" aria-label="設定項目">
+     <button type="button" aria-controls="photo-pane">画像</button>
+     <button type="button" aria-controls="birth-pane">誕生日</button>
+     <button type="button" aria-controls="intro-pane">プロフィール</button>
+   </div>
+ </div>
+ <div class="sheet-content">
+   <div id="photo-pane" data-pane><div class="directory-photo"><h3>プロフィール画像</h3><p class="directory-note">JPG・PNG・WebP・HEIC／HEIF、10MBまで。写真は指で位置や大きさを調整できます。</p><label class="directory-file">画像を選択<input type="file" accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif" disabled></label><button class="member-button" type="button" data-avatar-delete disabled>画像を削除</button><p data-photo-status></p></div></div>
+   <div id="birth-pane" data-pane hidden>
+    <div class="member-profile" id="profile"></div>
+    <form data-settings><label class="directory-check"><input type="checkbox" name="birthday_visible">誕生日（月・日）も公開する</label><button class="member-button" type="submit" disabled>誕生日の公開設定を保存</button></form>
+   </div>
+   <div id="intro-pane" data-pane hidden>
+     <p data-nickname></p>
+     <div data-intro hidden></div><p data-not-ready>一言の設定を確認しています。</p>
+   </div>
+   <p class="directory-status" data-settings-status role="status">設定を確認しています。</p>
+   <a href="./members/?view=me" class="view-own">自分のプロフィールを見る →</a>
+ </div>`;
+ const buttons=mount.querySelectorAll('.sheet-options button');
+ function select(button){
+   mount.querySelector('[data-nickname]').textContent=document.querySelector('#member-name').textContent;
+   for(const item of buttons)item.setAttribute('aria-pressed',String(item===button));
+   for(const panel of mount.querySelectorAll('[data-pane]'))panel.hidden=panel.id!==button.getAttribute('aria-controls');
+   mount.querySelector('.sheet-content').scrollTop=0;
+ }
+ for(const button of buttons)button.onclick=()=>select(button);
+ tools.hidden=false;
+ trigger.onclick=()=>{select(buttons[0]);mount.showModal();};
+ mount.querySelector('[data-close]').onclick=()=>mount.close();
  const $=s=>mount.querySelector(s),form=$('[data-settings]'),status=$('[data-settings-status]');
- const showError=e=>{if(!alive)return;status.textContent=e.message;if(e.kind==='auth')mount.replaceChildren();};
+ const showError=e=>{if(!alive)return;status.textContent=e.message;if(e.kind==='auth'){mount.close();tools.hidden=true;}};
  const loadIntro=setupIntro($('[data-intro]'),(action,fields)=>directoryRequest(session,action,fields),showError);
  async function settings(){
-  try{const d=await directoryRequest(session,'self');if(!alive)return;ready=true;loadIntro(d.settings);formats=d.settings.avatar_formats||[];
+  try{const d=await directoryRequest(session,'self');if(!alive)return;ready=true;loadIntro(d.settings);
+   $('[data-not-ready]').hidden=Object.hasOwn(d.settings,'intro');
+   $('[data-not-ready]').textContent='一言の編集は準備中です。';
+   formats=d.settings.avatar_formats||[];
    form.elements.birthday_visible.checked=d.settings.birthday_visible===true;form.elements.birthday_visible.disabled=!d.settings.has_birthday;
    $('[data-photo-status]').textContent=d.settings.has_avatar?'画像登録済み':'画像未設定';
    $('[data-avatar-delete]').disabled=!d.settings.has_avatar;$('input[type=file]').disabled=false;form.querySelector('button').disabled=false;
-   status.textContent=d.settings.has_birthday?'':'誕生日を公開する場合は、下のPROFILEで先に登録してください。';
+   status.textContent='';
   }catch(e){showError(e);}
  }
  form.onsubmit=async e=>{e.preventDefault();if(!ready||busy)return;busy=true;const b=form.querySelector('button');b.disabled=true;status.textContent='保存しています。';
@@ -66,5 +102,5 @@ export function initDirectory({session,mount}){
  $('[data-avatar-delete]').onclick=async()=>{if(busy||!confirm('プロフィール画像を削除しますか？'))return;busy=true;
   try{await directoryRequest(session,'avatar_delete');await settings();if(alive)status.textContent='画像を削除しました。';}catch(e){showError(e);}finally{busy=false;}
  };
- void settings();return()=>{alive=false;};
+ void settings();return()=>{alive=false;mount.close();tools.hidden=true;};
 }
