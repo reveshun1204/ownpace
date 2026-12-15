@@ -5,6 +5,8 @@ import {rankProgress} from './rank.js';
 import {esc} from '../demo/store.js';
 
 const $=s=>document.querySelector(s),content=$('#members-content'),status=$('#members-status'),login=$('#members-login');
+// The existing API returns 20 records per request.
+const pageSize=5, batchSize=20, pagesPerBatch=batchSize/pageSize;
 let page=0,generation=0,ready=false;
 const session=createLineSession({liffId:application.mypageLiffId,memberRoute:true,onAuthRequired:mode=>{
  ready=false;generation++;content.hidden=true;$('#members-auth').hidden=false;login.hidden=mode==='client';
@@ -39,15 +41,17 @@ async function render(scrollTarget=null){
    $('#member-profile-body').innerHTML=profileMarkup(d.profile);document.title=`${d.profile.nickname} | MEMBERS | OWN PACE`;
    $('#members-profile-view h2').focus({preventScroll:true});
   }else{
-   const parsed=Number(params.get('page')||0);page=Number.isSafeInteger(parsed)&&parsed>=0&&parsed<=500?parsed:0;
+   const parsed=Number(params.get('page')||0);page=Number.isSafeInteger(parsed)&&parsed>=0&&parsed<501*pagesPerBatch?parsed:0;
    $('#members-list').innerHTML='<p class="members-empty">メンバーを読み込んでいます。</p>';
    $('#members-prev').disabled=true;$('#members-next').disabled=true;
-   const d=await directoryRequest(session,'list',{search:'',page});if(turn!==generation)return;
+   const offset=(page%pagesPerBatch)*pageSize;
+   const d=await directoryRequest(session,'list',{search:'',page:Math.floor(page/pagesPerBatch)});if(turn!==generation)return;
    if(!Array.isArray(d.members))throw Error('一覧を取得できませんでした。');
-   $('#members-list').innerHTML=d.members.map(memberListRow).join('')||'<p class="members-empty">まだメンバーがいません。</p>';
+   const rows=d.members.slice(offset,offset+pageSize);
+   $('#members-list').innerHTML=rows.map(memberListRow).join('')||'<p class="members-empty">まだメンバーがいません。</p>';
    $('#members-page-label').textContent=`${page+1} / PAGE`;
-   $('#members-range').textContent=d.members.length?`${page*20+1}–${page*20+d.members.length} を表示中`:'0 MEMBERS';
-   $('#members-prev').disabled=page===0;$('#members-next').disabled=!d.has_more;
+   $('#members-range').textContent=rows.length?`${page*pageSize+1}–${page*pageSize+rows.length} を表示中`:'0 MEMBERS';
+   $('#members-prev').disabled=page===0;$('#members-next').disabled=offset+pageSize>=d.members.length&&!d.has_more;
    document.title='MEMBERS | OWN PACE';
   }
   status.textContent='';
