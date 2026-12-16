@@ -74,7 +74,20 @@ export function setupIntro(mount, request, expired) {
       preview.hidden=false;result.textContent='内容を確認してから使ってください。';
     }catch(e){
       if(e.kind==='auth')return expired(e);
-      if(current===revision)result.textContent=e.status===429?'作成回数の上限です。時間をおいてください。':'下書きを作れませんでした。手入力でも保存できます。';
+      if(current===revision){
+        const hints={
+          403:'AIのアクセス権限を確認できません。運営にお知らせください。',
+          409:'文章が長すぎるか、生成が途中で止まりました。キーワードを短くしてみてください。',
+          422:'AIの接続設定に誤りがあります。運営にお知らせください。',
+          424:'AIの接続先かリクエスト設定の確認が必要です。',
+          429:'作成回数の上限です。10分ほどお待ちください。',
+          500:'サーバーで処理に失敗しました。',
+          502:'AIから正常な応答がありませんでした。',
+          503:'AIを現在利用できません。時間をおいてください。',
+          504:'AIの応答が遅れています。しばらくしてお試しください。'
+        };
+        result.textContent=(hints[e.status]||'通信を確認してください。')+'（'+(e.status||'通信エラー')+'）';
+      }
     }finally{waiting=false;refresh();}
   };
   find('[data-apply]').onclick=()=>{
