@@ -41,7 +41,7 @@ export function setupIntro(mount, request, expired) {
     generate.disabled=waiting||writing||!keys.value.trim()||lengthOf(keys.value)>80;
     close.disabled=writing;
     text.readOnly=keys.readOnly=writing;
-    find('[data-apply]').disabled=writing;
+    find('[data-apply]').disabled=writing||waiting;
   }
   function mode(ai){
     find('[data-hand]').setAttribute('aria-pressed',String(!ai));
@@ -66,7 +66,7 @@ export function setupIntro(mount, request, expired) {
   keys.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();generate.click();}};
   generate.onclick=async()=>{
     const current=++revision;
-    waiting=true;preview.hidden=true;result.textContent='下書きを作っています…';refresh();
+    waiting=true;result.textContent='下書きを作っています…';refresh();
     try{
       const data=await request('intro_draft',{keywords:keys.value.trim()});
       if(current!==revision)return;
@@ -80,13 +80,14 @@ export function setupIntro(mount, request, expired) {
           409:'文章が長すぎるか、生成が途中で止まりました。キーワードを短くしてみてください。',
           422:'AIの接続設定に誤りがあります。運営にお知らせください。',
           424:'AIの接続先かリクエスト設定の確認が必要です。',
-          429:'作成回数の上限です。10分ほどお待ちください。',
+          429:'作成回数の上限です。最大10分ほど待ってから、もう一度お試しください。',
+          404:'AIの接続先が見つかりません。運営にお知らせください。',
           500:'サーバーで処理に失敗しました。',
           502:'AIから正常な応答がありませんでした。',
           503:'AIを現在利用できません。時間をおいてください。',
           504:'AIの応答が遅れています。しばらくしてお試しください。'
         };
-        result.textContent=(hints[e.status]||'通信を確認してください。')+'（'+(e.status||'通信エラー')+'）';
+        result.textContent=(hints[e.status]||'生成結果を受け取れませんでした。')+'（'+(e.status||'通信エラー')+'）'+(preview.hidden?'':' 表示中の文章は前回の下書きです。');
       }
     }finally{waiting=false;refresh();}
   };

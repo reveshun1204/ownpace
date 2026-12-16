@@ -18,7 +18,7 @@ export function profileMarkup(p){
 }
 export function directoryRequest(session,action,fields={}){
  return session.requestTo(directoryEndpoint,action,fields).catch(error=>{
-  if(error.kind==='auth')throw error;
+  if(error.kind==='auth'||action==='intro_draft')throw error;
   if(action==='avatar_upload'&&error.status)throw Error(`画像を保存できませんでした（HTTP ${error.status}）。もう一度選び直し、続く場合はこの番号を運営にお知らせください。`);
   if(error.status===429)throw Error('操作が続いています。少し時間をおいてお試しください。');
   if(error.status===404)throw Error(action==='profile'?'このプロフィールは見つかりません。':'メンバー機能は準備中です。');
