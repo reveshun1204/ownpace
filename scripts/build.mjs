@@ -1,4 +1,5 @@
 import { canonicalizeHomeLinks, generateSeo, pageGraph } from "./seo.mjs";
+import { loadPublicSchedule, prerenderSchedule } from "./prerender-schedule.mjs";
 import { createHash } from "node:crypto";
 import { readFile, writeFile, mkdir, rm, cp } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -48,9 +49,12 @@ if (rawBase) {
 
 const esc = (s) =>
   s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
+const scheduleSnapshot = await loadPublicSchedule();
+console.log(scheduleSnapshot ? `Public schedule snapshot: ${scheduleSnapshot.events.length} events.` : 'Public schedule unavailable; retaining the live loader and LINE fallback.');
 for (const page of pages) {
   const file = page === "home" ? "index.html" : `${page}.html`;
   let html = await readFile(resolve(root, file), "utf8");
+  html = prerenderSchedule(html, page, scheduleSnapshot);
   // Version only compiled assets, keeping editable source paths unchanged.
   for (const asset of [`assets/css/${page}.css`, "assets/css/editorial.css", `assets/js/pages/${page}/index.js`]) {
     const bytes = await readFile(resolve(dist, asset));

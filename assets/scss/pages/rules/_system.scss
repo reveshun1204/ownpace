@@ -6,7 +6,10 @@
   .wrap {width:min(1180px,88%);}
   .chapter {padding:0;background:var(--rules-surface);}
   .chapter-inner {display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:clamp(40px,6vw,88px);padding-block:76px;border-top:1px solid var(--rules-line);}
-  .chapter-heading {position:sticky;top:calc(var(--header-height) + 34px);align-self:start;isolation:auto;}
+  .chapter-heading {position:sticky;top:calc(var(--header-height) + 34px);align-self:start;isolation:auto;min-width:0;container-type:inline-size;}
+  .chapter-heading.editor-heading .editor-heading__en {font-size:clamp(24px,9cqi,48px);max-width:100%;overflow-wrap:anywhere;}
+  .chapter-heading.editor-heading h2.editor-heading__jp {font-size:clamp(24px,7.4cqi,34px);overflow-wrap:normal;word-break:normal;text-wrap:balance;}
+  .heading-phrase {display:inline-block;}
   .chapter-number {display:block;margin:0 0 22px;color:#14243e45;font-family:var(--display);font-size:88px;font-weight:800;line-height:.86;letter-spacing:-.065em;font-variant-numeric:lining-nums tabular-nums;}
   .chapter-english,.chapter-kicker {font-size:12px;font-weight:700;letter-spacing:.12em;line-height:1.65;color:var(--muted);margin:0 0 12px;text-transform:uppercase;}
   .chapter-heading h2 {font-size:clamp(25px,2.5vw,35px);font-weight:650;line-height:1.55;letter-spacing:-.035em;margin:0;overflow-wrap:anywhere;}

@@ -55,7 +55,8 @@ export function pageGraph(html, base, url, image) {
   const website = { '@id': base + '#website' };
   const graph = [
     { ...club, '@type': 'SportsOrganization', name: site.name, url: base,
-      sport: 'バスケットボール', areaServed: { '@type': 'City', name: '福岡市' },
+      description: site.description, sport: 'バスケットボール',
+      areaServed: [{ '@type': 'City', name: '福岡市' }, ...site.serviceAreas.map(name => ({ '@type': 'AdministrativeArea', name }))],
       sameAs: [site.instagramUrl], logo: new URL('assets/img/common/brand/own-pace-header.png', base).href },
     { ...website, '@type': 'WebSite', name: site.name, url: base, inLanguage: 'ja', publisher: club },
     { '@type': 'WebPage', '@id': url + '#page', url, name: title, description,

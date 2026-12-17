@@ -7,7 +7,7 @@
   "assets/js/member/mypage-view.js": "65b9ed9d4c759b7394cfa87ed48ec7999f6009455f4eec8a33962d8bdbfc949b",
   "assets/js/demo/rewards.js": "a43f6c6fafaea2cd3ef8581d654d57565502749c50379a9665a32464daeacf29",
   "assets/js/demo/store.js": "a3b66dfa794f863876d9c9b3e039481f96674096ef4f1ab796d7c05c803e707d",
-  ".github/workflows/deploy.yml": "6fdb781a3e41901b962ea700b3d8b5516d2a01cf74806880608cb05954381a88",
+  ".github/workflows/deploy.yml": "1f5c1add04292aabeba7e418529208b9309cdf7031340f0c1fbc87ecffc481a3",
   "backend-changes/functions/ownpace-public-events/response.mjs": "0814525527e9de367c7b834c5256ae4433756379e063c8ba2d6224ee37f4e149",
   "backend-changes/tests/public-events.test.mjs": "19843a9d26c1dc51eb06861731326bbadcb10e1c361b50dbe1161e6d2e509499"
 }
