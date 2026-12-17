@@ -33,7 +33,7 @@ for (const label of ['下にスクロールして続きを見る', '上にスワ
 assert(!home.includes('SCROLL TO EXPLORE'), 'old English scroll invitation removed');
 assert(home.includes('id="next-game-card"'),'dynamic next game mount');
 const schedule=await readFile(resolve(dist,'schedule.html'),'utf8');
-assert(schedule.includes('mode=MONTH')&&schedule.includes('Asia%2FTokyo'),'JST initial month');
+assert(schedule.includes('id="public-games"')&&schedule.includes('id="available-only"'),'public schedule and availability filter');
 const rank=await readFile(resolve(dist,'rank.html'),'utf8');
 for(const name of ['ROOKIE','REGULAR','ALLSTAR','LEGEND','GOAT'])assert(rank.includes(name),'rank '+name);
 assert(rank.includes('誕生月'), 'rank benefits should be mentioned');
@@ -53,7 +53,7 @@ const reportBody=report.match(/<section[^>]*class="[^"]*report-empty[^>]*>[\s\S]
 assert(reportBody,'honest report empty section retained');
 assert(!/<picture|<article|<time/.test(reportBody),'no fabricated activity article or photo in report body');
 assert(report.includes('assets/img/headings/report.webp'),'dedicated decorative REPORT heading');
-console.log('OK HOME scene/FAQ structure, calendar settings, ranks and honest report empty state.');
+console.log('OK HOME scene/FAQ structure, public schedule, ranks and honest report empty state.');
 
 const reservation=await readFile(resolve(dist,'reservation/index.html'),'utf8');
 assert(reservation.includes('reservation-member.js?v='));

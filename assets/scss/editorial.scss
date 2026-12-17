@@ -44,7 +44,7 @@ body .sub-hero .wrap{z-index:1}body .sub-hero h1{font-family:var(--display);font
   a:first-child:hover {background:var(--paper)}
   span {font:22px/1 sans-serif}
 }
-#upcoming,#first,#booking,#calendar {scroll-margin-top:0}
+#upcoming,#first,#booking {scroll-margin-top:0}
 .game-tools:not([hidden]) {
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
   margin-bottom:14px;gap:0 8px;font:600 14px/1.6 sans-serif;

@@ -1,5 +1,5 @@
 import { initSection } from '../../../common/reveal.js';
-import { fetchPublicEvents, hasSpace, eventCard } from '../../../public/events.js';
+import { bookingUrl, fetchPublicEvents, hasSpace, eventCard } from '../../../public/events.js';
 export default function init() {
   initSection('booking');
   const list = document.getElementById('public-games');
@@ -42,7 +42,7 @@ export default function init() {
     } catch {
       events = [];
       tools.hidden = true;
-      list.innerHTML = '<p class="game-empty" role="status">日程を読み込めませんでした。<a href="#calendar">カレンダーを見る</a></p><button type="button" class="button" data-events-retry>再取得する</button>';
+      list.innerHTML = `<p class="game-empty" role="status">日程を読み込めませんでした。再取得するか、<a href="${bookingUrl}">LINEで最新の開催日程を確認してください。</a></p><button type="button" class="button" data-events-retry>再取得する</button>`;
     } finally {
       filter.disabled = false;
       loading = false;

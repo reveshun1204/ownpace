@@ -8,7 +8,5 @@ export const site = {
   instagramUrl: "https://www.instagram.com/ownpace_/",
   logoUrl: null,
   analyticsEnabled: false,
-  calendarId:
-    "1eec0727cb2a289f413df9979b112ecc899ac20b37e3a1ec60832ee6283026b0@group.calendar.google.com",
   games: [],
 };
