@@ -1,4 +1,4 @@
-import { generateSeo, pageGraph } from "./seo.mjs";
+import { canonicalizeHomeLinks, generateSeo, pageGraph } from "./seo.mjs";
 import { createHash } from "node:crypto";
 import { readFile, writeFile, mkdir, rm, cp } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -121,7 +121,8 @@ for (const page of ['mypage','mypage/members','reservation']) {
   ...['reservation','admin','privacy','terms','mypage','mypage/members'].map(p=>`${p}/index.html`)];
  for(const page of publishedPages){
   const file=resolve(dist,page),prefix='../'.repeat(page.split('/').length-1);
-  const html=await readFile(file,'utf8');
+  let html=await readFile(file,'utf8');
+  if(base) html=canonicalizeHomeLinks(html,page,base);
   await writeFile(file,html.replace('</head>',`<link rel="stylesheet" href="${prefix}assets/css/focus.css?v=${version}"></head>`));
  }
 }

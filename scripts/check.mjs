@@ -72,12 +72,19 @@ const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => mat
 const expected = [];
 const titles = new Set(), descriptions = new Set();
 const baseUrl = home.match(/rel="canonical" href="([^"]+)"/)[1];
+const homeAlias = new URL('index.html',baseUrl);
 for (const file of pages) {
   const html = await readFile(resolve(dist,file),'utf8');
+  for (const match of html.matchAll(/<a\b[^>]*\bhref=["']([^"']+)["']/gi)) {
+    if (match[1].startsWith('#')) continue;
+    const url = new URL(match[1].replaceAll('&amp;','&'),new URL(file,baseUrl));
+    assert(!(url.origin === homeAlias.origin && url.pathname === homeAlias.pathname),`${file}: HOME link must use the canonical directory URL`);
+  }
   if (/^(admin|mypage|reservation)\//.test(file)) {
     assert.match(html, /name="robots" content="noindex/);
     continue;
   }
+  assert.doesNotMatch(html, /<meta\b(?=[^>]*\bname\s*=\s*["'](?:robots|googlebot)["'])(?=[^>]*\bcontent\s*=\s*["'][^"']*\b(?:noindex|none)\b)[^>]*>/i,`${file}: public page must remain indexable`);
   const url = new URL(file.replace(/index\.html$/, ''), baseUrl).href;
   expected.push(url);
   assert.deepEqual([...html.matchAll(/rel="canonical" href="([^"]+)"/g)].map(m=>m[1]),[url]);

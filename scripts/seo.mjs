@@ -3,6 +3,24 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { site } from '../assets/js/config/site.js';
 const escapeXml = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+
+// Match the HOME canonical without changing fragment-only navigation or previews.
+export function canonicalizeHomeLinks(html, file, base) {
+  const pageUrl = new URL(file, base);
+  const homeAlias = new URL('index.html', base);
+  const homePath = '../'.repeat(file.split('/').length - 1) || './';
+  return html.replace(/(<a\b[^>]*\bhref\s*=\s*)(["'])([^"']*)\2/gi, (match, prefix, quote, value) => {
+    if (!value || value.startsWith('#')) return match;
+    let url;
+    try { url = new URL(value.replaceAll('&amp;', '&'), pageUrl); }
+    catch { return match; }
+    if (url.origin !== homeAlias.origin || url.pathname !== homeAlias.pathname) return match;
+    const href = (homePath + url.search + url.hash)
+      .replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll("'", '&#39;').replaceAll('<', '&lt;');
+    return prefix + quote + href + quote;
+  });
+}
+
 export async function generateSeo(root, base) {
   const paths = [];
   async function walk(dir, prefix = '') {
