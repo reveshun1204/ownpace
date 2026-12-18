@@ -52,6 +52,14 @@ if (rawBase) {
 
 const esc = (s) =>
   s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
+const socialImagePath = 'assets/img/common/social/own-pace-ogp-20261218.png';
+const socialImage = await readFile(resolve(root, socialImagePath));
+if (!socialImage.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) {
+  throw new Error('The social sharing image must be a PNG.');
+}
+const socialImageWidth = socialImage.readUInt32BE(16);
+const socialImageHeight = socialImage.readUInt32BE(20);
+const socialImageAlt = 'OWN PACEのロゴ。福岡市の社会人バスケサークル。一人参加歓迎・1回300円。';
 const scheduleSnapshot = await loadPublicSchedule();
 console.log(scheduleSnapshot ? `Public schedule snapshot: ${scheduleSnapshot.events.length} events.` : 'Public schedule unavailable; retaining the live loader and LINE fallback.');
 for (const page of pages) {
@@ -67,13 +75,12 @@ for (const page of pages) {
   if (base) {
     const canonical = new URL(page === "home" ? "" : file, base).href;
 
-    const image = new URL(
-      "assets/img/common/backgrounds/sunset-1536.webp",
-      base,
-    ).href;
+    const image = new URL(socialImagePath, base).href;
+    const title = html.match(/property="og:title"\s+content="([^"]+)"/)[1];
+    const description = html.match(/name="description"\s+content="([^"]+)"/)[1];
     html = html.replace(
       "</head>",
-      `${pageGraph(html, base, canonical, image)}<link rel="canonical" href="${esc(canonical)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(image)}"><meta property="og:image:alt" content="海辺のバスケットコートをイメージしたOWN PACEの背景"></head>`,
+      `${pageGraph(html, base, canonical, image)}<link rel="canonical" href="${esc(canonical)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="${esc(image)}"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="${socialImageWidth}"><meta property="og:image:height" content="${socialImageHeight}"><meta property="og:image:alt" content="${esc(socialImageAlt)}"><meta name="twitter:title" content="${title}"><meta name="twitter:description" content="${description}"><meta name="twitter:image" content="${esc(image)}"><meta name="twitter:image:alt" content="${esc(socialImageAlt)}"></head>`,
     );
   }
   await writeFile(resolve(dist, file), html);
