@@ -38,6 +38,9 @@ await cp(resolve(root, "assets/img"), resolve(dist, "assets/img"), {
   recursive: true,
   filter: (p) => !p.endsWith("README.md"),
 });
+for (const file of ['favicon.png', 'favicon.ico']) {
+  await cp(resolve(root, file), resolve(dist, file));
+}
 const rawBase = process.env.SITE_URL || site.publicUrl;
 let base = null;
 if (rawBase) {
