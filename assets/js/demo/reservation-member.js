@@ -3,6 +3,7 @@ import {createLineSession} from '../member/auth.js';
 import {application} from '../config/application.js';
 import {birthFields,bindBirth} from './rewards.js';
 import {esc} from './store.js';
+import {createBookingMeasurement} from '../common/booking-analytics.js';
 const $=s=>document.querySelector(s);
 const nickname=$('#nickname'), status=$('#profile-status'), saveProfile=$('#save-profile'), list=$('#events');
 const endpoint='https://buptdnjahvwauslaanyo.supabase.co/functions/v1/ownpace-api';
@@ -118,6 +119,31 @@ try{
   else{setProfileState('error');$('#login-status').textContent=e.message;$('#line-login').hidden=session.isInClient;}
  }
 }
-list.addEventListener('click',async ev=>{const btn=ev.target.closest('[data-action]');if(!btn||busy||!activeName)return;const action=btn.dataset.action;if(!confirm(action==='cancel'?'この予約をキャンセルしますか？':'この日程で参加予約しますか？ 満員時はキャンセル待ちになります。'))return;busy=true;list.querySelectorAll('button').forEach(b=>b.disabled=true);btn.textContent=action==='book'?'予約処理中…':'キャンセル処理中…';let done=false;try{const r=await api(action,{eventId:btn.dataset.event});done=true;status.textContent=r.status==='confirmed'?'参加予約が確定しました':r.status==='waitlisted'?'キャンセル待ちに登録しました':'予約をキャンセルしました';await refresh();}catch{status.textContent=done?'処理は完了しましたが、一覧を更新できません。開き直してください。':'処理結果を確認できません。予約状況を確認してください。';try{await refresh();}catch{list.textContent='予約状況を取得できません。ページを開き直してください。';events=[];}}finally{busy=false;if(events.length)render();}});
+list.addEventListener('click',async ev=>{
+ const btn=ev.target.closest('[data-action]');
+ if(!btn||busy||!activeName)return;
+ const action=btn.dataset.action;
+ if(!confirm(action==='cancel'?'この予約をキャンセルしますか？':'この日程で参加予約しますか？ 満員時はキャンセル待ちになります。'))return;
+ const measurement=createBookingMeasurement(action);
+ busy=true;
+ list.querySelectorAll('button').forEach(b=>b.disabled=true);
+ btn.textContent=action==='book'?'予約処理中…':'キャンセル処理中…';
+ let done=false;
+ try{
+  const r=await api(action,{eventId:btn.dataset.event});
+  done=true;
+  measurement.success(r.status);
+  status.textContent=r.status==='confirmed'?'参加予約が確定しました':r.status==='waitlisted'?'キャンセル待ちに登録しました':'予約をキャンセルしました';
+  await refresh();
+ }catch(error){
+  if(!done)measurement.failure(error);
+  status.textContent=done?'処理は完了しましたが、一覧を更新できません。開き直してください。':'処理結果を確認できません。予約状況を確認してください。';
+  try{await refresh();}
+  catch{list.textContent='予約状況を取得できません。ページを開き直してください。';events=[];}
+ }finally{
+  busy=false;
+  if(events.length)render();
+ }
+});
 
 init();
