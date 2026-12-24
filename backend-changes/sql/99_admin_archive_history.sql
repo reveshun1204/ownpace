@@ -59,11 +59,11 @@ begin
     raise exception 'History deletion confirmation required';
   end if;
 
-  select coalesce(array_agg(distinct member_id),'{}'::uuid[]) into v_affected_ids from (
+  select coalesce(array_agg(distinct m.id),'{}'::uuid[]) into v_affected_ids from (
     select member_id from public.attendance where event_id=p_event_id
     union select member_id from public.reward_redemptions where event_id=p_event_id
     union select unnest(v_guest_ids)
-  ) affected;
+  ) affected join public.members m on m.id=affected.member_id;
   -- Match attendance/reward writers' event -> member lock order.
   perform m.id from public.members m where m.id=any(v_affected_ids) order by m.id for update;
   -- Restore the event's reward usage before the attendance guard runs.
