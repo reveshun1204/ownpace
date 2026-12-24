@@ -1,3 +1,4 @@
+import {deletionCounts,checkedDeletion} from './event-deletion.js';
 import {createArchiveRefresh} from './admin-archive.js';
 import {guestSlots,guestCount,createGuestBooking} from './guest-booking.js';
 import {directoryEndpoint} from '../member/directory.js';
@@ -83,21 +84,28 @@ notifyForm.onsubmit=e=>{e.preventDefault();if(!settingsLoaded||!authorized||noti
 
 
 function deleteArchivedEvent(event){
- const context={eventId:event.id,pending:'削除できる予定か確認しています…'};
+ const context={eventId:event.id,pending:'削除する記録を確認しています…'};
  run(async()=>{
   const preview=await api('admin_delete_event_preview',{eventId:event.id});
-  if(typeof preview.can_delete!=='boolean'||!Number.isSafeInteger(preview.reservation_count))throw Error('削除対象を確認できません。');
+  const counts=deletionCounts(preview);
+  const allowed=preview.can_delete&&preview.supports_history_deletion===true;
   let deleted=false;
-  const html=`<p><strong>${esc(fmt(parts(preview.starts_at).date))} / ${esc(preview.venue)}</strong></p>${preview.can_delete?`<p>この予定と関連する予約 ${preview.reservation_count}件、ゲスト ${Number(preview.guest_count)}人分の仮登録を完全に削除します。元に戻せません。</p><label class="field">確認のため「完全に削除」と入力<input name="delete-event-confirm" autocomplete="off"></label>`:'<p>出席・支払い・特典の記録があるため、この予定は完全削除できません。アーカイブに記録を残します。</p>'}`;
-  await modal('予定を完全に削除',html,preview.can_delete?async box=>{
-   const confirmation=box.querySelector('[name=delete-event-confirm]').value;
-   if(confirmation!=='完全に削除')throw Error('「完全に削除」と入力してください。');
-   const result=await api('admin_delete_event',{eventId:event.id,confirmation});
-   if(result.deleted!==true)throw Error('削除結果を確認できません。最新情報に更新してください。');
-   deleted=true;return true;
-  }:null,box=>{const save=box.querySelector('[data-save]');if(save){save.textContent='完全に削除';save.classList.add('danger');}});
+  const html=`<p><strong>${esc(fmt(parts(preview.starts_at).date))} / ${esc(preview.venue)}</strong></p><dl class="delete-event-counts"><div><dt>予約</dt><dd>${counts.reservation_count}件</dd></div><div><dt>出席</dt><dd>${counts.attendance_count}件</dd></div><div><dt>支払済み</dt><dd>${counts.payment_count}件</dd></div><div><dt>特典使用</dt><dd>${counts.reward_count}件</dd></div><div><dt>ゲスト仮登録</dt><dd>${counts.guest_count}人</dd></div></dl>${allowed?`<p>この開催と表示された記録を完全に削除します。会員登録は残り、参加回数・ランク・特典は残った記録に合わせて更新されます。元に戻せません。</p><label class="delete-event-confirm"><input type="checkbox" name="delete-event-confirm"><span>この開催はテスト用です。開催と関連する記録を完全に削除することを確認しました。</span></label>`:'<p>削除機能の更新を確認できません。画面を開き直し、続く場合は運営へお知らせください。</p>'}`;
+  await modal('テスト開催を完全に削除',html,allowed?async box=>{
+   const check=box.querySelector('[name=delete-event-confirm]');
+   const confirmation=checkedDeletion(check.checked);
+   check.disabled=true;
+   try{
+    const result=await api('admin_delete_event',{eventId:event.id,confirmation});
+    if(result.deleted!==true)throw Error('削除結果を確認できません。最新情報に更新してください。');
+    deleted=true;return true;
+   }finally{check.disabled=false;}
+  }:null,box=>{
+   const save=box.querySelector('[data-save]'),check=box.querySelector('[name=delete-event-confirm]');
+   if(save){save.textContent='記録ごと完全に削除';save.classList.add('danger');save.disabled=true;check.onchange=()=>{save.disabled=!check.checked;};}
+  });
   await refresh();
-  context.success=deleted?'予定と関連する予約を完全に削除しました。':preview.can_delete?'削除せずに閉じました。':'記録のある予定はアーカイブに残しました。';
+  context.success=deleted?'テスト開催と関連する記録を完全に削除しました。':'削除せずに閉じました。';
  },context);
 }
 

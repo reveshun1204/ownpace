@@ -3,6 +3,8 @@ export class ApiError extends Error {
   constructor(message,kind='network',status=0,code=''){super(message);this.name='ApiError';this.kind=kind;this.status=status;this.code=code;}
 }
 const messages={
+ 'History deletion confirmation required':'記録ごとの削除には確認チェックが必要です。画面を開き直してください。',
+ 'Deletion confirmation required':'削除内容を確認して、チェックを入れてください。',
  'Event not archived':'終了前の予定は完全削除できません。',
  'Attendance or reward records prevent deletion':'出席・支払い・特典の記録があるため、この予定は完全削除できません。',
  'Not enough spaces':'空き枠が足りません。閉じて最新の参加予定を確認してください。',

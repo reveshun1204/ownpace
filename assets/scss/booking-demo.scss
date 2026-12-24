@@ -122,3 +122,11 @@
 }
 
 .event-action-status:not(:empty){margin:16px 0;padding:14px 16px;border:1px solid currentColor;line-height:1.8;font-size:14px;overflow-wrap:anywhere}.event-action-status:empty{display:none}
+
+/* Archive cleanup: readable counts and one large, explicit touch target. */
+.delete-event-counts { margin: 20px 0; }
+.delete-event-counts > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.delete-event-counts dt, .delete-event-counts dd { margin: 0; }
+.delete-event-counts dd { font-weight: 800; white-space: nowrap; }
+.delete-event-confirm { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; padding: 16px; margin-top: 20px; border: 1px solid var(--orange); cursor: pointer; line-height: 1.8; }
+.delete-event-confirm input { flex: none; width: 22px; height: 22px; margin: 3px 0 0; accent-color: var(--orange); }

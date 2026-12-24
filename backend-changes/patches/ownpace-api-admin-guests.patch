@@ -37,7 +37,7 @@
 +      }
 +      if (action === "admin_delete_event_preview" || action === "admin_delete_event") {
 +        const execute = action === "admin_delete_event";
-+        if (!validId(eventId) || (execute && body.confirmation !== "完全に削除")) return json({ error: "Invalid request" }, 400);
++        if (!validId(eventId) || (execute && !["完全に削除", "テスト開催と記録を完全に削除"].includes(body.confirmation))) return json({ error: "Invalid request" }, 400);
 +        const { data, error } = await db.rpc("ownpace_admin_delete_event", {
 +          p_admin_id: member.id, p_event_id: eventId, p_execute: execute,
 +          p_confirmation: execute ? body.confirmation : null,
