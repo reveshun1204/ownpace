@@ -5,6 +5,7 @@ import {rankProgress} from './rank.js';
 export const directoryEndpoint=application.api.replace(/ownpace-api$/, 'ownpace-members');
 export const validMemberId=value=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value||'');
 export function participantRow(p){
+ if(p.is_guest===true)return `<div class="participant-row"><span class="participant-identity"><span class="participant-name">${esc(p.nickname)}</span></span></div>`;
  const linked=validMemberId(p.profile_id),count=Number(p.visit_number),known=Number.isSafeInteger(count)&&count>0;
  const rank=Number.isSafeInteger(p.attendance_count)&&p.attendance_count>=0?rankProgress(p.attendance_count).rank.name:'';
  const body=`<span class="participant-identity"><span class="participant-name">${esc(p.nickname)}</span>${rank?`<small>${esc(rank)}</small>`:''}</span>${known?`<span class="participant-count ${count===1?'is-first':''}">${count===1?'🔰 初参加':`${count}回目`}</span>`:''}`;

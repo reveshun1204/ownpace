@@ -3,6 +3,13 @@ export class ApiError extends Error {
   constructor(message,kind='network',status=0,code=''){super(message);this.name='ApiError';this.kind=kind;this.status=status;this.code=code;}
 }
 const messages={
+ 'Event not archived':'終了前の予定は完全削除できません。',
+ 'Attendance or reward records prevent deletion':'出席・支払い・特典の記録があるため、この予定は完全削除できません。',
+ 'Not enough spaces':'空き枠が足りません。閉じて最新の参加予定を確認してください。',
+ 'Waiting list has priority':'キャンセル待ちの方がいるため、ゲストを追加できません。',
+ 'Event unavailable':'この開催にはゲストを追加できません。',
+ 'Guest request mismatch':'追加結果を確認できません。閉じて参加予定を確認してください。',
+ 'Guest registration unavailable':'ゲスト追加を利用できません。時間をおいて再度お試しください。',
  'Registration required':'先に会員登録を完了してください。',
  'Forbidden':'この操作を行う権限がありません。',
  'Reservation closed':'この開催の受付は終了しました。',

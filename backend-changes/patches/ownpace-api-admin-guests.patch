@@ -1,0 +1,90 @@
+--- a/index.ts
++++ b/index.ts
+@@ -199,7 +199,7 @@
+         await db
+           .from("reservations")
+           .select(
+-            "id,event_id,member_id,status,created_at,members(nickname)"
++            "id,event_id,member_id,status,created_at,members(nickname,is_guest)"
+           )
+           .in("event_id", ids)
+           .in("status", ["confirmed", "waitlisted"])
+@@ -237,6 +237,7 @@
+             ),
+             participants: confirmed.map((r) => ({
+               nickname: r.members?.nickname || "",
++              is_guest: r.members?.is_guest === true,
+             })),
+             my_status: mine?.status || null,
+             my_waiting_position:
+@@ -358,6 +359,35 @@
+         typeof value === "string" &&
+         /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+ 
++      if (action === "admin_add_guests") {
++        if (!validId(eventId) || !validId(body.requestId) || !Number.isSafeInteger(body.count) || body.count < 1 || body.count > 100) return json({ error: "Invalid guest request" }, 400);
++        const { data, error } = await db.rpc("ownpace_admin_add_guests", {
++          p_admin_id: member.id, p_event_id: eventId, p_count: body.count, p_request_id: body.requestId,
++        });
++        if (error) {
++          if (error.message === "Admin access required") return json({ error: "Forbidden" }, 403);
++          if (error.code === "P0001") return json({ error: error.message }, 409);
++          if (error.code === "23505") return json({ error: "Guest request mismatch" }, 409);
++          if (["PGRST202", "42883", "42703"].includes(error.code)) return json({ error: "Guest registration unavailable" }, 503);
++          throw error;
++        }
++        return json({ success: true, ...data });
++      }
++      if (action === "admin_delete_event_preview" || action === "admin_delete_event") {
++        const execute = action === "admin_delete_event";
++        if (!validId(eventId) || (execute && body.confirmation !== "完全に削除")) return json({ error: "Invalid request" }, 400);
++        const { data, error } = await db.rpc("ownpace_admin_delete_event", {
++          p_admin_id: member.id, p_event_id: eventId, p_execute: execute,
++          p_confirmation: execute ? body.confirmation : null,
++        });
++        if (error) {
++          if (error.message === "Admin access required") return json({ error: "Forbidden" }, 403);
++          if (error.code === "P0001") return json({ error: error.message }, 409);
++          throw error;
++        }
++        return json({ success: true, ...data });
++      }
++
+       if (action === "admin_rewards") {
+         if (!validId(body.memberId)) return json({error:"Invalid member ID"},400);
+         const target = await db.from("members").select("id").eq("id",body.memberId).maybeSingle();
+@@ -383,7 +413,7 @@
+         const page = body.page ?? 0;
+         const search = body.search ?? "";
+         if (!Number.isSafeInteger(page) || page < 0 || page > 10000 || typeof search !== "string" || search.length > 24) return json({ error: "Invalid request" }, 400);
+-        let query = db.from("members").select("id,nickname,birthday_month,birthday_day,created_at");
++        let query = db.from("members").select("id,nickname,birthday_month,birthday_day,created_at").eq("is_guest", false);
+         if (search.trim()) query = query.ilike("nickname", "%" + search.trim().replace(/[\\%_]/g, c => "\\" + c) + "%");
+         const { data, error } = await query.order("nickname").order("id").range(page*20,page*20+20);
+         if (error) throw error;
+@@ -439,9 +469,9 @@
+         }
+         let query = db.from("events").select("*");
+         if (scope === "cancelled") {
+-          query = query.eq("status", "cancelled");
++          query = query.eq("status", "cancelled").gt("ends_at", now);
+         } else if (scope === "past") {
+-          query = query.neq("status", "cancelled").lte("ends_at", now);
++          query = query.lte("ends_at", now);
+         } else {
+           query = query.neq("status", "cancelled").gt("ends_at", now);
+         }
+@@ -454,11 +484,11 @@
+         const result = await Promise.all(events.slice(0, pageSize).map(async (event) => {
+           const [bookings, attendance] = await Promise.all([
+             db.from("reservations")
+-              .select("id,member_id,status,created_at,members(nickname)")
++              .select("id,member_id,status,created_at,members(nickname,is_guest)")
+               .eq("event_id", event.id)
+               .in("status", ["confirmed", "waitlisted"])
+               .order("created_at").order("id"),
+-            db.from("attendance").select("member_id,checked_in_at,payment_status,paid_amount,members(nickname)")
++            db.from("attendance").select("member_id,checked_in_at,payment_status,paid_amount,members(nickname,is_guest)")
+               .eq("event_id", event.id),
+           ]);
+           if (bookings.error) throw bookings.error;
