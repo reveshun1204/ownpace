@@ -89,8 +89,12 @@ for (const file of pages) {
   expected.push(url);
   assert.deepEqual([...html.matchAll(/rel="canonical" href="([^"]+)"/g)].map(m=>m[1]),[url]);
   if (file.includes('/')) continue;
-  const graph = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'];
+  const graph = [...html.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].flatMap(match => {
+    const data = JSON.parse(match[1]);
+    return Array.isArray(data) ? data : (data['@graph'] || [data]);
+  });
   const page = graph.find(item => item['@type'] === 'WebPage');
+  assert(page, `${file}: WebPage structured data is missing`);
   assert.equal(page.url,url);
   assert.equal(page.name,html.match(/<title>([^<]+)<\/title>/)[1]);
   assert.equal(page.description,html.match(/name="description"\s+content="([^"]+)"/)[1]);
