@@ -1,7 +1,7 @@
 // Interruptible height animation; ARIA, focusability and reduced motion stay in sync.
-export function initAccordions(root = document) {
+export function initAccordions(root = document, selector = ".faq-question") {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  root.querySelectorAll(".faq-question").forEach((button) => {
+  root.querySelectorAll(selector).forEach((button) => {
     const answer = document.getElementById(button.getAttribute("aria-controls"));
     if (!answer || button.dataset.accordionReady) return;
     button.dataset.accordionReady = "true";

@@ -104,15 +104,25 @@
       </section>
       <section class="report-stories" id="stories" aria-label="活動レポート一覧">
         <div class="wrap">
-          <article class="activity-story" id="report-2026-12-25" aria-labelledby="first-session-title">
-            <header class="activity-story__header reveal">
-              <div class="activity-story__date">
-                <span class="eyebrow">FIRST SESSION / 01</span>
-                <time datetime="2026-12-25"><span>2026</span><strong>12.25</strong><span>FRIDAY</span></time>
-              </div>
-              <div class="activity-story__heading">
-                <p class="eyebrow">NISHI GYM / FUKUOKA</p>
-                <h2 id="first-session-title">クリスマスの夜、<br />ここからスタート。</h2>
+          <article class="activity-story" id="report-2026-12-25" data-report-date="2026-12-25" aria-labelledby="first-session-title">
+            <header class="activity-story__header">
+              <h2 id="first-session-title" class="activity-story__label">
+                <button type="button" class="activity-story__toggle" data-report-toggle aria-expanded="true" aria-controls="report-content-2026-12-25">
+                  <span class="activity-story__date">
+                    <time datetime="2026-12-25"><span>2026</span><strong>12.25</strong><span>FRIDAY</span></time>
+                  </span>
+                  <span class="activity-story__heading">
+                    <span class="eyebrow">FIRST SESSION / 01</span>
+                    <span class="activity-story__title">クリスマスの夜、ここからスタート。</span>
+                    <span class="activity-story__meta">西体育館 / 20:00–22:00</span>
+                  </span>
+                  <span class="activity-story__control" aria-hidden="true"><span class="activity-story__icon"></span><span class="activity-story__open-label">開く</span><span class="activity-story__close-label">閉じる</span></span>
+                </button>
+              </h2>
+            </header>
+            <div class="activity-story__panel" id="report-content-2026-12-25" role="region" aria-labelledby="first-session-title">
+              <div class="activity-story__body">
+              <div class="activity-story__intro">
                 <p class="activity-story__subtitle" lang="en">Our first night on the court.</p>
                 <dl class="activity-story__details">
                   <div><dt>開催日</dt><dd>2026年12月25日（金）</dd></div>
@@ -120,7 +130,6 @@
                   <div><dt>会場</dt><dd>福岡市立西体育館</dd></div>
                 </dl>
               </div>
-            </header>
             <figure class="activity-story__cover reveal">
               <picture>
                 <source media="(max-width: 720px)" srcset="assets/img/report/2026-12-25/court-800.webp" />
@@ -156,6 +165,8 @@
               <div class="button-row">
                 <a class="button" href="schedule.html#upcoming" data-cta="report-schedule">次の開催日程を見る</a>
                 <a class="text-link" href="https://www.instagram.com/ownpace_/" target="_blank" rel="noopener noreferrer">Instagram @ownpace_ ↗</a>
+              </div>
+            </div>
               </div>
             </div>
           </article>
