@@ -48,12 +48,15 @@ for (const name of ['rookie','regular','allstar','legend','goat']) {
   assert(/class=["'][^"']*\brank-benefit\b[^"']*["']/.test(section), `${name}: benefit notice missing`);
 }
 const report=await readFile(resolve(dist,'report.html'),'utf8');
-assert(report.includes('準備中'),'empty activity report');
-const reportBody=report.match(/<section[^>]*class="[^"]*report-empty[^>]*>[\s\S]*?<\/section>/)?.[0];
-assert(reportBody,'honest report empty section retained');
-assert(!/<picture|<article|<time/.test(reportBody),'no fabricated activity article or photo in report body');
+assert(!report.includes('準備中'),'published activity report replaces the empty state');
+const reportBody=report.match(/<article[^>]*id="report-2026-12-25"[\s\S]*?<\/article>/)?.[0];
+assert(reportBody,'the first activity report is published and linkable');
+assert(reportBody.includes('datetime="2026-12-25"')&&reportBody.includes('福岡市立西体育館'),'report identifies the actual event');
+assert.equal([...reportBody.matchAll(/<img\b/g)].length,4,'report contains four stills from the supplied event videos');
+assert(!reportBody.includes('assets/img/home/report/scene-'),'illustrative placeholder is not used as an event photo');
+assert(home.includes('report.html#report-2026-12-25'),'HOME links directly to the published report');
 assert(report.includes('assets/img/headings/report.webp'),'dedicated decorative REPORT heading');
-console.log('OK HOME scene/FAQ structure, public schedule, ranks and honest report empty state.');
+console.log('OK HOME scene/FAQ structure, public schedule, ranks and published activity report.');
 
 const reservation=await readFile(resolve(dist,'reservation/index.html'),'utf8');
 assert(reservation.includes('reservation-member.js?v='));

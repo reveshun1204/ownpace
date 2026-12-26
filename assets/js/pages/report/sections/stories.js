@@ -1,4 +1,4 @@
 import { initSection } from "../../../common/reveal.js";
 export default function init() {
-  initSection("empty");
+  initSection("stories");
 }
