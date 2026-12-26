@@ -57,7 +57,7 @@ const reportPanel=reportToggle?.match(/aria-controls="([^"]+)"/)?.[1];
 assert(reportPanel&&reportBody.includes(`id="${reportPanel}"`),'report toggle controls an existing panel');
 assert(reportBody.includes('role="region"')&&reportBody.includes('data-report-date="2026-12-25"'),'reports have an accessible region and sortable date');
 assert(reportBody.includes('datetime="2026-12-25"')&&reportBody.includes('福岡市立西体育館'),'report identifies the actual event');
-assert.equal([...reportBody.matchAll(/<img\b/g)].length,4,'report contains four stills from the supplied event videos');
+assert.equal([...reportBody.matchAll(/<img\b/g)].length,8,'report contains the original four stills and four additional game moments');
 assert(!reportBody.includes('assets/img/home/report/scene-'),'illustrative placeholder is not used as an event photo');
 assert(home.includes('report.html#report-2026-12-25'),'HOME links directly to the published report');
 assert(report.includes('assets/img/headings/report.webp'),'dedicated decorative REPORT heading');
